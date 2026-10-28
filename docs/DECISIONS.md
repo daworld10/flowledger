@@ -22,7 +22,7 @@ Status vocabulary: Confirmed (user stated), Approved-as-proposed (user approved 
 | D014 | Host size, versions, access strategy | Partly decided, see D015-D018 |
 | D015 | Region: AWS us-east-2 (Ohio); Snowflake on AWS in the same region | Approved-as-proposed; final choice depends on what signup screens offer |
 | D016 | Start on the AWS Free plan; test the 8 GiB host; upgrade to Paid only with explicit approval | Approved-as-proposed |
-| D017 | Repository `daworld10/flowledger`, private, no license chosen yet | Approved-as-proposed; repo created by user. Visibility must be confirmed private before docs are pushed |
+| D017 | Repository `daworld10/flowledger`, private, no license chosen yet | Approved-as-proposed; repo created by user. Verified private on 2026-10-28 (it was briefly public, and one planning-docs commit was pushed during that window; it contains no secrets or account details) |
 | D018 | Code written in the Claude session; CI on GitHub-hosted runners (free limits unverified); deploys pulled onto the host via a browser-based shell | Approved-as-proposed |
 | D019 | Demo access strategy (IP-restricted HTTPS with login versus recorded demo plus bounded live sessions) | Open; revisit at M3 |
 | D020 | Accounts use a personal email, not university or work; university acceptable-use policy to be checked | Pending user confirmation |
