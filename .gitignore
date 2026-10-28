@@ -54,3 +54,7 @@ tmp/
 .vscode/
 .DS_Store
 Thumbs.db
+
+.env
+*.pem
+*.key
