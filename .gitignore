@@ -1,0 +1,56 @@
+# Secrets and runtime configuration (never commit)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p8
+*.pfx
+secrets/
+*.secret
+credentials*
+connect-secrets*
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+.coverage
+htmlcov/
+
+# Node / web
+node_modules/
+web/dist/
+.vite/
+
+# dbt
+analytics/dbt_project/target/
+analytics/dbt_project/dbt_packages/
+analytics/dbt_project/logs/
+profiles.yml
+
+# Infrastructure and local state
+*.tfstate
+*.tfstate.*
+.terraform/
+docker-compose.override.yml
+
+# Generated data and artifacts (keep synthetic fixtures under tests/fixtures only)
+*.dump
+*.sql.gz
+data/
+tmp/
+*.log
+
+# Editors / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
