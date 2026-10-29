@@ -1,0 +1,14 @@
+== 1 stop the normal publisher first
+== 2 create payment (amount 3333) while no publisher runs
+{"id":"583ff621-9b41-44ce-8090-42fcee9d051f","merchant_id":"00000000-0000-4000-8000-000000000001","amount_cents":3333,"currency":"USD","status":"PENDING","created_at":"2026-10-29T20:03:38.912668+00:00"}
+event_id under test: e6e5f045-8c74-4173-b457-35fd57c74138
+== 3 run one crashing publisher (publishes to Kafka, exits before marking the row)
+{"ts":"2026-10-29 20:03:41,697","level":"ERROR","msg":"CRASH_AFTER_PUBLISH set: exiting after Kafka ack, before marking rows published"}
+crashing publisher exit code: 124
+== 4 row after crash (expect published=f)
+e6e5f045-8c74-4173-b457-35fd57c74138|f
+== 5 start normal publisher (expect it to republish, then published=t)
+e6e5f045-8c74-4173-b457-35fd57c74138|t
+== 6 Kafka messages carrying this event_id (expect 2 = duplicate delivery)
+2
+NOTE: exit code 124 above is the 60s timeout wrapper; the crash itself is shown by the CRASH_AFTER_PUBLISH log line, row published=f, then t, and 2 Kafka copies.

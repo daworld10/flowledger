@@ -1,0 +1,16 @@
+services:
+  outbox-publisher:
+    build: ../workers/outbox_publisher
+    restart: "on-failure:5"
+    init: true
+    environment:
+      DATABASE_URL: postgresql://flowledger:${POSTGRES_PASSWORD}@postgres:5432/flowledger
+      KAFKA_BOOTSTRAP: kafka:9092
+      TOPIC: payment-events
+      CRASH_AFTER_PUBLISH: "${CRASH_AFTER_PUBLISH:-0}"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+    mem_limit: 256m
