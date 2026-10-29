@@ -15,3 +15,16 @@
 - No Kafka, outbox publisher, consumers, frontend, risk rules, archive, reconciliation, dbt, or CI yet.
 - Budget alert email verification unconfirmed.
 - Refunds and payment attempts tables exist but nothing writes to them yet.
+
+## Update: Phase 3 (Kafka pipeline) — supersedes any "no Kafka/consumers" lines above
+
+Verified with recorded output (tests/results/):
+- API -> outbox -> outbox publisher -> Kafka topic `payment-events` -> payment-state consumer -> `projection` schema (traced for several payments).
+- Publisher crash window: crash after publish, before marking published, produces 2 Kafka copies of one event_id (phase3_crash_window.txt).
+- Consumer: replay from earliest gives duplicate-skipped, no changed totals; restart recovery; malformed record goes to dead_letters and later good records still process; event_history is append-only (UPDATE/DELETE rejected); read model rebuilt from history with identical totals; consumer lag 0 (phase3_consumer_checks.txt).
+
+Not verified / not done:
+- No automated pytest suite yet; checks are shell scripts.
+- Risk consumer, S3 archive consumer, frontend, reconciliation, dbt, CI: not started.
+- Single Kafka broker, not highly available.
+- Delivery is at-least-once; no end-to-end exactly-once claim.
