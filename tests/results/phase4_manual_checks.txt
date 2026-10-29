@@ -1,0 +1,10 @@
+Phase 4 manual browser checks, 2026-10-29 (synthetic data only)
+- Page served by nginx on 127.0.0.1:8080, reached via VS Code port forwarding. HTTP 200.
+- /api/summary through nginx returns the FastAPI JSON (nginx proxies /api/ to backend).
+- List and totals matched the read model: 5 payments / 27899 cents before, 6 / 34565 after creating one 6666-cent payment.
+- Detail page showed amount, status, merchant, projection time and the payment.created event for one payment.
+- Backend stopped: banner "Cannot reach the API right now: Error: HTTP 504 ...", last data kept, "Last refreshed" time not advanced.
+- Backend restarted: banner cleared on its own, live data resumed.
+- Found and fixed during testing: fetch had no timeout; table said "No payments projected yet." while still loading. Now 4s fetch timeout, nginx connect timeout 3s, and the table distinguishes loading / no data / empty.
+- Polling: every 5s, stops after 120 polls (10 min) with a Resume button.
+Not verified: automated frontend tests (none yet); detail view does not poll; no package-lock.json committed yet.

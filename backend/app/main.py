@@ -88,3 +88,96 @@ def create_payment(
                 (payment["id"], body.merchant_id, idempotency_key),
             )
     return to_json(payment)
+
+
+# ---- Read-only operational views (Phase 4). Read consumer-built projections only. ----
+from psycopg.rows import dict_row  # noqa: E402
+
+
+def _iso(v):
+    return v.isoformat() if v is not None else None
+
+
+def _read_row(r):
+    return {
+        "payment_id": str(r["payment_id"]),
+        "merchant_id": str(r["merchant_id"]),
+        "amount_cents": r["amount_cents"],
+        "currency": r["currency"],
+        "status": r["status"],
+        "payment_created_at": _iso(r["payment_created_at"]),
+        "updated_at": _iso(r["updated_at"]),
+    }
+
+
+@app.get("/payments")
+def list_payments(limit: int = 50):
+    limit = max(1, min(limit, 200))
+    with psycopg.connect(DATABASE_URL, row_factory=dict_row) as conn:
+        rows = conn.execute(
+            "select * from projection.payment_read_model "
+            "order by payment_created_at desc, payment_id limit %s",
+            (limit,),
+        ).fetchall()
+    return {"synthetic_data": True, "limit": limit, "payments": [_read_row(r) for r in rows]}
+
+
+@app.get("/payments/{payment_id}")
+def get_payment(payment_id: UUID):
+    with psycopg.connect(DATABASE_URL, row_factory=dict_row) as conn:
+        r = conn.execute(
+            "select * from projection.payment_read_model where payment_id = %s",
+            (payment_id,),
+        ).fetchone()
+        if r is None:
+            exists = conn.execute(
+                "select 1 as x from app.payments where id = %s", (payment_id,)
+            ).fetchone()
+            if exists:
+                raise HTTPException(202, "payment exists but is not projected yet")
+            raise HTTPException(404, "payment not found")
+        events = conn.execute(
+            "select event_id, event_type, event_created_at, received_at "
+            "from projection.event_history where aggregate_id = %s order by received_at",
+            (payment_id,),
+        ).fetchall()
+    return {
+        "synthetic_data": True,
+        "payment": _read_row(r),
+        "events": [
+            {
+                "event_id": str(e["event_id"]),
+                "event_type": e["event_type"],
+                "event_created_at": _iso(e["event_created_at"]),
+                "received_at": _iso(e["received_at"]),
+            }
+            for e in events
+        ],
+    }
+
+
+@app.get("/summary")
+def summary():
+    with psycopg.connect(DATABASE_URL, row_factory=dict_row) as conn:
+        t = conn.execute(
+            "select count(*)::bigint as n, coalesce(sum(amount_cents),0)::bigint as cents, "
+            "max(updated_at) as last_update from projection.payment_read_model"
+        ).fetchone()
+        by_status = conn.execute(
+            "select status, count(*)::bigint as n, sum(amount_cents)::bigint as cents "
+            "from projection.payment_read_model group by status order by status"
+        ).fetchall()
+        authoritative = conn.execute("select count(*)::bigint as n from app.payments").fetchone()
+        unpublished = conn.execute(
+            "select count(*)::bigint as n from app.outbox_events where published_at is null"
+        ).fetchone()
+    return {
+        "synthetic_data": True,
+        "currency": "USD",
+        "projected_payments": t["n"],
+        "projected_amount_cents": t["cents"],
+        "by_status": [{"status": s["status"], "count": s["n"], "amount_cents": s["cents"]} for s in by_status],
+        "last_projection_update": _iso(t["last_update"]),
+        "payments_not_yet_projected": authoritative["n"] - t["n"],
+        "outbox_unpublished": unpublished["n"],
+    }

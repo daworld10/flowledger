@@ -28,3 +28,8 @@ Not verified / not done:
 - Risk consumer, S3 archive consumer, frontend, reconciliation, dbt, CI: not started.
 - Single Kafka broker, not highly available.
 - Delivery is at-least-once; no end-to-end exactly-once claim.
+
+## Update: Phase 4 (frontend)
+Verified in a browser (tests/results/phase4_manual_checks.txt): payment list, detail with event history, operational totals, synthetic-data label, last-refreshed time, bounded polling, honest error banner when the API is down, recovery after restart.
+Reads go only through FastAPI (/payments, /payments/{id}, /summary), which read projection tables. Port 8080 is bound to 127.0.0.1 on the server.
+Not verified / not done: no automated frontend tests, no npm lockfile committed, status shown is always PENDING because only payment.created exists so far.
