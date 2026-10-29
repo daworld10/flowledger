@@ -1,0 +1,23 @@
+== counts before (payments|outbox|idempotency)
+0|0|0
+== 1 create payment
+{"id":"27c6ea36-2f66-4141-998d-38221a80686f","merchant_id":"00000000-0000-4000-8000-000000000001","amount_cents":12345,"currency":"USD","status":"PENDING","created_at":"2026-10-29T18:24:18.737513+00:00"} [HTTP 201]
+== 2 repeat identical request
+{"id":"27c6ea36-2f66-4141-998d-38221a80686f","merchant_id":"00000000-0000-4000-8000-000000000001","amount_cents":12345,"currency":"USD","status":"PENDING","created_at":"2026-10-29T18:24:18.737513+00:00"} [HTTP 200]
+== 3 same key, different amount
+{"detail":"idempotency key reused with a different request"} [HTTP 409]
+== 4 unknown merchant
+{"detail":"unknown merchant"} [HTTP 404]
+== 5 invalid amount
+{"detail":[{"type":"greater_than","loc":["body","amount_cents"],"msg":"Input should be greater than 0","input":-5,"ctx":{"gt":0}}]} [HTTP 422]
+== counts after API calls
+1|1|1
+== 6 failed transaction (expect an error, then unchanged counts)
+BEGIN
+INSERT 0 1
+ERROR:  null value in column "payload" of relation "outbox_events" violates not-null constraint
+DETAIL:  Failing row contains (24bc79ec-0112-41a9-ae61-d315fb6e82f9, 1890241b-e95d-4500-a4f9-776da6ed6754, payment.created, null, 2026-10-29 18:24:19.00444+00, null).
+== counts after failed transaction
+1|1|1
+== outbox row
+payment.created|t|12345

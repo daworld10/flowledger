@@ -1,13 +1,17 @@
-# Project status (updated 2026-10-28)
+# Project status (updated 2026-10-29)
 
-## Verified
-- AWS Free account plan created; Free Tier page shows $100 credit balance.
-- EC2 m7i-flex.large (2 vCPU, 7.6 GiB RAM, 30 GiB disk), Amazon Linux 2023, us-east-2.
-- Security group: only SSH (22) from one /32 address. No database or broker ports open.
-- Git 2.50.1, Docker 25.0.14, Docker Compose v2.29.7 on the server; hello-world ran.
-- Private S3 bucket created, Block all public access = on, SSE-S3 encryption.
-- GitHub repo is private; server pushes via a repository-scoped deploy key.
+## Verified (with evidence in tests/results/)
+- AWS Free account plan; EC2 m7i-flex.large (2 vCPU, 7.6 GiB RAM, 30 GiB disk), us-east-2.
+- Security group: SSH only, from one /32 address. No database or broker ports open.
+- Docker 25.0.14 and Compose v2.29.7 run on the server, not the laptop.
+- Private S3 bucket created, Block all public access on (not yet used).
+- PostgreSQL 16.4 in Docker, bound to 127.0.0.1 only.
+- Migration 001: app schema with merchants, payments, payment_attempts, refunds, idempotency_keys, outbox_events.
+- FastAPI POST /payments (USD integer cents) writes payment + outbox event in one transaction.
+- tests/phase2_check.sh results: create=201; identical repeat=200 with same id and no duplicate; same key with different body=409; unknown merchant=404; invalid amount=422; DB-level failed transaction leaves counts unchanged.
 
-## Not done
-- No application code, migrations, tests, Kafka, or PostgreSQL yet.
-- Budget alert email not yet confirmed as verified.
+## Not verified / not done
+- No automated unit or integration tests yet; the failure check above is at database level only.
+- No Kafka, outbox publisher, consumers, frontend, risk rules, archive, reconciliation, dbt, or CI yet.
+- Budget alert email verification unconfirmed.
+- Refunds and payment attempts tables exist but nothing writes to them yet.
