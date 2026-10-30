@@ -1,0 +1,5 @@
+line_id,settlement_date,merchant_id,payment_id,refund_id,line_type,amount_cents,currency
+S-19afa695,2026-10-30,1bcc5b91-38d3-4f2c-9edf-dfd6e0a0cd33,86d2ce86-3af4-4aef-b3d9-1e3282651bbd,,CAPTURE,25000,USD
+S-ac20265a,2026-10-30,1bcc5b91-38d3-4f2c-9edf-dfd6e0a0cd33,e2722b85-b7a9-4435-b823-e79a852f717b,,CAPTURE,10000,USD
+S-cacdf34e,2026-10-30,1bcc5b91-38d3-4f2c-9edf-dfd6e0a0cd33,a5e7c443-dbe4-46cd-b308-f27f68b40890,,CAPTURE,4000,USD
+S-6ce56ad0,2026-10-30,1bcc5b91-38d3-4f2c-9edf-dfd6e0a0cd33,e2722b85-b7a9-4435-b823-e79a852f717b,d6d1e11a-e910-5ea6-aa4b-0ad3435c4f8a,REFUND,2500,USD

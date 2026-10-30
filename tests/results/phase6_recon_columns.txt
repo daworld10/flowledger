@@ -1,0 +1,53 @@
+exception_events.id bigint default=nextval('recon.exception_events_id_seq'::regclass) null=NO
+exception_events.exception_id uuid default=- null=NO
+exception_events.event_type text default=- null=NO
+exception_events.actor text default=- null=NO
+exception_events.note text default=- null=YES
+exception_events.created_at timestamp with time zone default=now() null=NO
+exceptions.id uuid default=gen_random_uuid() null=NO
+exceptions.exception_key text default=- null=NO
+exceptions.exception_type text default=- null=NO
+exceptions.file_id uuid default=- null=NO
+exceptions.movement_id uuid default=- null=YES
+exceptions.line_id bigint default=- null=YES
+exceptions.expected_cents bigint default=- null=YES
+exceptions.actual_cents bigint default=- null=YES
+exceptions.detail text default=- null=NO
+exceptions.detected_run_id uuid default=- null=NO
+exceptions.detected_at timestamp with time zone default=now() null=NO
+matches.movement_id uuid default=- null=NO
+matches.line_id bigint default=- null=NO
+matches.file_id uuid default=- null=NO
+matches.run_id uuid default=- null=NO
+matches.matched_at timestamp with time zone default=now() null=NO
+runs.id uuid default=gen_random_uuid() null=NO
+runs.file_id uuid default=- null=NO
+runs.started_at timestamp with time zone default=now() null=NO
+runs.finished_at timestamp with time zone default=- null=YES
+runs.status text default=- null=NO
+runs.matched integer default=- null=YES
+runs.missing integer default=- null=YES
+runs.duplicates integer default=- null=YES
+runs.amount_mismatches integer default=- null=YES
+runs.unexpected integer default=- null=YES
+runs.invalid integer default=- null=YES
+runs.new_exceptions integer default=- null=YES
+runs.error text default=- null=YES
+settlement_files.id uuid default=gen_random_uuid() null=NO
+settlement_files.s3_key text default=- null=NO
+settlement_files.content_sha256 text default=- null=NO
+settlement_files.merchant_id uuid default=- null=NO
+settlement_files.settlement_date date default=- null=NO
+settlement_files.line_count integer default=- null=NO
+settlement_files.first_seen_at timestamp with time zone default=now() null=NO
+settlement_lines.id bigint default=nextval('recon.settlement_lines_id_seq'::regclass) null=NO
+settlement_lines.file_id uuid default=- null=NO
+settlement_lines.line_number integer default=- null=NO
+settlement_lines.line_id text default=- null=YES
+settlement_lines.payment_id uuid default=- null=YES
+settlement_lines.refund_id uuid default=- null=YES
+settlement_lines.line_type text default=- null=YES
+settlement_lines.amount_cents bigint default=- null=YES
+settlement_lines.currency text default=- null=YES
+settlement_lines.raw_line text default=- null=NO
+settlement_lines.parse_error text default=- null=YES

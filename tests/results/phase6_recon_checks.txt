@@ -1,0 +1,18 @@
+== 1. reconcile the faulty file (expect matched 4, missing 1, duplicates 1, amount_mismatches 1, unexpected 1, invalid 1, new_exceptions=5)
+DONE settlement/settlement_97f2e4ae-d832-4bf7-9921-a8dab6164b99_2026-10-30.csv [new file] run=68218153-d09c-491e-9af4-0cc91fa60ca9 {'matched': 4, 'missing': 1, 'duplicates': 1, 'amount_mismatches': 1, 'unexpected': 1, 'invalid': 1} new_exceptions=5
+== 2. exceptions for faulty file (type|expected|actual)
+AMOUNT_MISMATCH|5300|5350
+DUPLICATE_LINE|-|5200
+INVALID_LINE|-|-
+MISSING_SETTLEMENT|5100|-
+UNEXPECTED_LINE|-|7777
+== 3. counts before reprocessing (files|lines|runs|matches|exceptions|events)
+2|12|2|8|5|5
+-- reprocess BOTH files (expect new_exceptions=0 each)
+DONE settlement/settlement_97f2e4ae-d832-4bf7-9921-a8dab6164b99_2026-10-30.csv [known file] run=b40d1ad1-9927-4997-8250-2ddda68b8665 {'matched': 4, 'missing': 1, 'duplicates': 1, 'amount_mismatches': 1, 'unexpected': 1, 'invalid': 1} new_exceptions=0
+DONE settlement/settlement_1bcc5b91-38d3-4f2c-9edf-dfd6e0a0cd33_2026-10-30.csv [known file] run=7a604762-a482-47a6-909e-aca94af2edbc {'matched': 4, 'missing': 0, 'duplicates': 0, 'amount_mismatches': 0, 'unexpected': 0, 'invalid': 0} new_exceptions=0
+-- counts after (expect only runs +2)
+2|12|4|8|5|5
+== 4. matched money (expect BAD 17100, OK 41500)
+BAD|17100
+OK|41500

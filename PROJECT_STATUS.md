@@ -54,3 +54,17 @@ Verified (tests/results/phase6_outcomes_check.txt, phase6_consumer_checks.txt):
 - API: POST /payments/{id}/capture, /fail, /refund (idempotency key required; replay returns the same result, same key with a different request is 409; over-refund, wrong-state and unknown-payment rejected). State and outbox event commit together.
 - Payment-state consumer now handles payment.created/captured/failed/refunded; read model status and refunded_cents update; append-only projection.movements ledger (CAPTURE/REFUND, one row per event). Ledger totals equal app.payments/app.refunds totals. Replay adds nothing; read model rebuilds identically from history; ledger and history reject UPDATE/DELETE.
 Not done: settlement file generator, S3 settlement prefix, reconciliation worker, exceptions/audit tables, reconciliation pages; frontend does not yet show captures/refunds (only status text); no automated unit tests.
+
+## Phase 6 (backend part) — 2026-10-30
+Implemented and verified (evidence in tests/results/phase6_recon_*.txt, phase6_resolution_checks.txt):
+- recon schema (migration 007): settlement files (content-hash identity), raw lines, runs, matches, exceptions, append-only exception audit events.
+- Synthetic settlement CSVs generated from the movements ledger (one correct file, one deliberately faulty file) and uploaded to the private S3 settlement/ prefix using the instance role.
+- One-shot reconciliation worker (container): correct file -> 4/4 matched, 0 exceptions; faulty file -> 4 matched plus 1 missing, 1 duplicate, 1 amount mismatch, 1 unexpected, 1 invalid line.
+- Reprocessing both files created 0 new lines/matches/exceptions/audit events (only new run records).
+- API: /recon/summary, /recon/runs, /recon/exceptions, /recon/exceptions/{id}, POST .../resolve. Resolving appended a RESOLVED event; the original exception row fingerprint was unchanged; double-resolve gave 409; direct UPDATE/DELETE blocked by triggers.
+Not verified / not done:
+- React reconciliation and exception pages (not built yet).
+- Reconciliation is run manually; nothing triggers it on S3 upload.
+- Files that arrive before their movements are projected would report MISSING_SETTLEMENT; no automatic re-check.
+- Resolve has no authentication; the actor is the fixed string "operator" (synthetic demo only).
+- No reopen endpoint (schema allows REOPENED events).

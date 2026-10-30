@@ -1,0 +1,20 @@
+exception under test: 29de2569-d9e6-4e67-b216-03f36c7319c7
+== 1. resolve with a note (expect 200; 409 if this script was already run)
+200
+== 2. original row fingerprint unchanged (expect same: yes)
+same: yes
+AMOUNT_MISMATCH|5300|5350
+== 3. audit history (expect DETECTED then RESOLVED)
+DETECTED by reconciler
+RESOLVED by operator
+== 4. second resolve (expect 409) and too-short note (expect 422)
+409
+422
+== 5. reprocess faulty file (expect new_exceptions=0, exception still RESOLVED)
+new_exceptions=0
+status: RESOLVED | events: ['DETECTED', 'RESOLVED']
+== 6. direct SQL change attempts (expect append-only errors)
+ERROR:  recon.exceptions is append-only
+ERROR:  recon.exception_events is append-only
+== 7. summary (expect open_exceptions 4, resolved_exceptions 1)
+open 4 resolved 1 matched_cents 58600

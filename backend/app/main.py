@@ -382,3 +382,7 @@ def refund_payment(payment_id: UUID, body: RefundIn, idempotency_key: str = Head
             })
             return {"replayed": False, "refund": {"id": str(r["id"]), "payment_id": str(payment_id),
                     "amount_cents": r["amount_cents"], "status": r["status"]}}
+
+
+from app.recon_api import router as recon_router  # noqa: E402
+app.include_router(recon_router)

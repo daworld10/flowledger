@@ -1,0 +1,10 @@
+INSERT 0 2
+merchant OK:  1bcc5b91-38d3-4f2c-9edf-dfd6e0a0cd33
+merchant BAD: 97f2e4ae-d832-4bf7-9921-a8dab6164b99
+waiting for the ledger (expect 10 movements)...
+ledger (expect BAD|CAPTURE|5|26500, BAD|REFUND|1|1000, OK|CAPTURE|3|39000, OK|REFUND|1|2500):
+BAD|CAPTURE|5|26500
+BAD|REFUND|1|1000
+OK|CAPTURE|3|39000
+OK|REFUND|1|2500
+all movements dated (UTC): 2026-10-30

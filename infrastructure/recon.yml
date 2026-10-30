@@ -1,0 +1,9 @@
+# One-shot reconciliation worker. Not started by "up"; run with: docker compose run --rm reconciler [s3_key ...]
+services:
+  reconciler:
+    build: ../workers/reconciliation
+    profiles: ["recon"]
+    environment:
+      DATABASE_URL: postgresql://flowledger:${POSTGRES_PASSWORD}@postgres:5432/flowledger
+      ARCHIVE_BUCKET: flowledger-dharshan-archive-2610
+      AWS_REGION: us-east-2

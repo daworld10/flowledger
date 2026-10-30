@@ -1,0 +1,1 @@
+DONE settlement/settlement_1bcc5b91-38d3-4f2c-9edf-dfd6e0a0cd33_2026-10-30.csv [new file] run=65eef622-50ee-4848-aeaa-e698cfa2319b {'matched': 4, 'missing': 0, 'duplicates': 0, 'amount_mismatches': 0, 'unexpected': 0, 'invalid': 0} new_exceptions=0

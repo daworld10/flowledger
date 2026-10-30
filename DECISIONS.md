@@ -32,3 +32,11 @@
 - A fully refunded payment stays CAPTURED (the schema has no REFUNDED status); refunded_cents on the read model and the movements ledger carry the refund state.
 - projection.movements is the "expected money" ledger for reconciliation: movement_id = causing event_id (replay-safe), append-only by trigger, rebuildable from preserved history with projection.backfill_movements().
 - Unknown event types are stored in the immutable history and otherwise ignored (never dead-lettered).
+
+## Phase 6 reconciliation decisions — 2026-10-30
+- Scope: one settlement file = one merchant + one UTC day; expected movements come from projection.movements (captures matched by payment id, refunds by refund id, exact amount).
+- File identity is the SHA-256 of its bytes; re-reading identical bytes reuses the stored file and lines.
+- Exception identity is a deterministic key (type + file + line number or movement id), so reprocessing cannot duplicate exceptions.
+- Exceptions, lines, matches and audit events are append-only (triggers); status is derived from the latest audit event.
+- A movement can be matched once (matches.movement_id is the primary key).
+- Limitation: reconciliation is an on-demand one-shot container, not a scheduler.
