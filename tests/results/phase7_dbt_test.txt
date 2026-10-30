@@ -1,0 +1,71 @@
+[0m19:57:35  Running with dbt=1.8.8
+[0m19:57:35  Registered adapter: postgres=1.8.2
+[0m19:57:35  Unable to do partial parsing because saved manifest not found. Starting full parse.
+[0m19:57:36  Found 14 models, 29 data tests, 9 sources, 423 macros
+[0m19:57:36  
+[0m19:57:36  Concurrency: 2 threads (target='dev')
+[0m19:57:36  
+[0m19:57:36  1 of 29 START test accepted_values_stg_exception_status_status__OPEN__RESOLVED . [RUN]
+[0m19:57:36  2 of 29 START test accepted_values_stg_movements_movement_type__CAPTURE__REFUND  [RUN]
+[0m19:57:36  1 of 29 PASS accepted_values_stg_exception_status_status__OPEN__RESOLVED ....... [[32mPASS[0m in 0.06s]
+[0m19:57:36  3 of 29 START test accepted_values_stg_payment_attempts_status__STARTED__SUCCEEDED__FAILED  [RUN]
+[0m19:57:36  2 of 29 PASS accepted_values_stg_movements_movement_type__CAPTURE__REFUND ...... [[32mPASS[0m in 0.05s]
+[0m19:57:36  4 of 29 START test accepted_values_stg_risk_evaluations_outcome__FLAG__PASS .... [RUN]
+[0m19:57:36  4 of 29 PASS accepted_values_stg_risk_evaluations_outcome__FLAG__PASS .......... [[32mPASS[0m in 0.03s]
+[0m19:57:36  5 of 29 START test assert_attempts_match_events ................................ [RUN]
+[0m19:57:36  3 of 29 PASS accepted_values_stg_payment_attempts_status__STARTED__SUCCEEDED__FAILED  [[32mPASS[0m in 0.04s]
+[0m19:57:36  6 of 29 START test assert_event_history_deduped ................................ [RUN]
+[0m19:57:36  6 of 29 PASS assert_event_history_deduped ...................................... [[32mPASS[0m in 0.03s]
+[0m19:57:36  5 of 29 PASS assert_attempts_match_events ...................................... [[32mPASS[0m in 0.03s]
+[0m19:57:36  7 of 29 START test assert_fixture_totals ....................................... [RUN]
+[0m19:57:36  8 of 29 START test assert_money_matches_ledger ................................. [RUN]
+[0m19:57:37  8 of 29 PASS assert_money_matches_ledger ....................................... [[32mPASS[0m in 0.03s]
+[0m19:57:37  9 of 29 START test assert_no_revenue_labels .................................... [RUN]
+[0m19:57:37  7 of 29 PASS assert_fixture_totals ............................................. [[32mPASS[0m in 0.04s]
+[0m19:57:37  10 of 29 START test assert_rates_in_range ...................................... [RUN]
+[0m19:57:37  9 of 29 PASS assert_no_revenue_labels .......................................... [[32mPASS[0m in 0.03s]
+[0m19:57:37  11 of 29 START test not_null_dim_merchant_merchant_id .......................... [RUN]
+[0m19:57:37  10 of 29 PASS assert_rates_in_range ............................................ [[32mPASS[0m in 0.04s]
+[0m19:57:37  12 of 29 START test not_null_fct_money_daily_merchant_id ....................... [RUN]
+[0m19:57:37  11 of 29 PASS not_null_dim_merchant_merchant_id ................................ [[32mPASS[0m in 0.04s]
+[0m19:57:37  13 of 29 START test not_null_fct_open_exceptions_exception_type ................ [RUN]
+[0m19:57:37  12 of 29 PASS not_null_fct_money_daily_merchant_id ............................. [[32mPASS[0m in 0.03s]
+[0m19:57:37  14 of 29 START test not_null_stg_event_history_event_id ........................ [RUN]
+[0m19:57:37  13 of 29 PASS not_null_fct_open_exceptions_exception_type ...................... [[32mPASS[0m in 0.03s]
+[0m19:57:37  15 of 29 START test not_null_stg_exception_status_exception_id ................. [RUN]
+[0m19:57:37  14 of 29 PASS not_null_stg_event_history_event_id .............................. [[32mPASS[0m in 0.03s]
+[0m19:57:37  16 of 29 START test not_null_stg_movements_amount_cents ........................ [RUN]
+[0m19:57:37  15 of 29 PASS not_null_stg_exception_status_exception_id ....................... [[32mPASS[0m in 0.04s]
+[0m19:57:37  17 of 29 START test not_null_stg_movements_movement_id ......................... [RUN]
+[0m19:57:37  16 of 29 PASS not_null_stg_movements_amount_cents .............................. [[32mPASS[0m in 0.04s]
+[0m19:57:37  18 of 29 START test not_null_stg_payment_attempts_attempt_id ................... [RUN]
+[0m19:57:37  17 of 29 PASS not_null_stg_movements_movement_id ............................... [[32mPASS[0m in 0.03s]
+[0m19:57:37  19 of 29 START test not_null_stg_recon_matches_movement_id ..................... [RUN]
+[0m19:57:37  18 of 29 PASS not_null_stg_payment_attempts_attempt_id ......................... [[32mPASS[0m in 0.03s]
+[0m19:57:37  20 of 29 START test not_null_stg_risk_evaluations_evaluation_id ................ [RUN]
+[0m19:57:37  20 of 29 PASS not_null_stg_risk_evaluations_evaluation_id ...................... [[32mPASS[0m in 0.03s]
+[0m19:57:37  19 of 29 PASS not_null_stg_recon_matches_movement_id ........................... [[32mPASS[0m in 0.03s]
+[0m19:57:37  21 of 29 START test relationships_fct_money_daily_merchant_id__merchant_id__ref_dim_merchant_  [RUN]
+[0m19:57:37  22 of 29 START test unique_dim_merchant_merchant_id ............................ [RUN]
+[0m19:57:37  21 of 29 PASS relationships_fct_money_daily_merchant_id__merchant_id__ref_dim_merchant_  [[32mPASS[0m in 0.03s]
+[0m19:57:37  23 of 29 START test unique_fct_open_exceptions_exception_type .................. [RUN]
+[0m19:57:37  22 of 29 PASS unique_dim_merchant_merchant_id .................................. [[32mPASS[0m in 0.04s]
+[0m19:57:37  24 of 29 START test unique_stg_event_history_event_id .......................... [RUN]
+[0m19:57:37  24 of 29 PASS unique_stg_event_history_event_id ................................ [[32mPASS[0m in 0.03s]
+[0m19:57:37  25 of 29 START test unique_stg_exception_status_exception_id ................... [RUN]
+[0m19:57:37  23 of 29 PASS unique_fct_open_exceptions_exception_type ........................ [[32mPASS[0m in 0.04s]
+[0m19:57:37  26 of 29 START test unique_stg_movements_movement_id ........................... [RUN]
+[0m19:57:37  25 of 29 PASS unique_stg_exception_status_exception_id ......................... [[32mPASS[0m in 0.03s]
+[0m19:57:37  27 of 29 START test unique_stg_payment_attempts_attempt_id ..................... [RUN]
+[0m19:57:37  26 of 29 PASS unique_stg_movements_movement_id ................................. [[32mPASS[0m in 0.03s]
+[0m19:57:37  28 of 29 START test unique_stg_recon_matches_movement_id ....................... [RUN]
+[0m19:57:37  27 of 29 PASS unique_stg_payment_attempts_attempt_id ........................... [[32mPASS[0m in 0.03s]
+[0m19:57:37  29 of 29 START test unique_stg_risk_evaluations_evaluation_id .................. [RUN]
+[0m19:57:37  28 of 29 PASS unique_stg_recon_matches_movement_id ............................. [[32mPASS[0m in 0.03s]
+[0m19:57:37  29 of 29 PASS unique_stg_risk_evaluations_evaluation_id ........................ [[32mPASS[0m in 0.02s]
+[0m19:57:37  
+[0m19:57:37  Finished running 29 data tests in 0 hours 0 minutes and 0.64 seconds (0.64s).
+[0m19:57:37  
+[0m19:57:37  [32mCompleted successfully[0m
+[0m19:57:37  
+[0m19:57:37  Done. PASS=29 WARN=0 ERROR=0 SKIP=0 TOTAL=29

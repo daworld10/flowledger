@@ -1,0 +1,34 @@
+== risk outcomes (outcome|rule_id|count) in risk.current_evaluations
+FLAG|R1_HIGH_AMOUNT|3
+FLAG|R2_MERCHANT_BURST|8
+FLAG|R3_REPEAT_AMOUNT|2
+PASS|R1_HIGH_AMOUNT|38
+PASS|R2_MERCHANT_BURST|33
+PASS|R3_REPEAT_AMOUNT|39
+== view columns
+ERROR:  aggregate functions are not allowed in GROUP BY
+LINE 1: select table_schema||'.'||table_name||': '||string_agg(colum...
+                                                    ^
+== attempt statuses
+FAILED|1|2026-10-30|2026-10-30
+SUCCEEDED|9|2026-10-30|2026-10-30
+== event types in history
+payment.captured|9
+payment.created|41
+payment.failed|1
+payment.refunded|4
+== sample captured payload keys
+status currency payment_id merchant_id occurred_at amount_cents attempt_number status currency payment_id merchant_id occurred_at 
+== attempts vs outcome events
+9|9|1|1
+== risk outcomes (outcome|rule_id|count)
+FLAG|R1_HIGH_AMOUNT|3
+FLAG|R2_MERCHANT_BURST|8
+FLAG|R3_REPEAT_AMOUNT|2
+PASS|R1_HIGH_AMOUNT|38
+PASS|R2_MERCHANT_BURST|33
+PASS|R3_REPEAT_AMOUNT|39
+== risk.current_evaluations columns
+id, event_id, payment_id, rule_id, rule_version, outcome, reason, evaluated_at, revision
+== recon.exception_status columns
+id, exception_key, exception_type, file_id, movement_id, line_id, expected_cents, actual_cents, detail, detected_run_id, detected_at, last_event, status, last_actor, last_note, last_event_at

@@ -1,0 +1,54 @@
+version: 2
+models:
+  - name: stg_event_history
+    columns:
+      - name: event_id
+        data_tests: [unique, not_null]
+  - name: stg_movements
+    columns:
+      - name: movement_id
+        data_tests: [unique, not_null]
+      - name: movement_type
+        data_tests:
+          - accepted_values: {values: ['CAPTURE', 'REFUND']}
+      - name: amount_cents
+        data_tests: [not_null]
+  - name: stg_payment_attempts
+    columns:
+      - name: attempt_id
+        data_tests: [unique, not_null]
+      - name: status
+        data_tests:
+          - accepted_values: {values: ['STARTED', 'SUCCEEDED', 'FAILED']}
+  - name: stg_risk_evaluations
+    columns:
+      - name: evaluation_id
+        data_tests: [unique, not_null]
+      - name: outcome
+        data_tests:
+          - accepted_values: {values: ['FLAG', 'PASS']}
+  - name: stg_recon_matches
+    columns:
+      - name: movement_id
+        data_tests: [unique, not_null]
+  - name: stg_exception_status
+    columns:
+      - name: exception_id
+        data_tests: [unique, not_null]
+      - name: status
+        data_tests:
+          - accepted_values: {values: ['OPEN', 'RESOLVED']}
+  - name: dim_merchant
+    columns:
+      - name: merchant_id
+        data_tests: [unique, not_null]
+  - name: fct_money_daily
+    columns:
+      - name: merchant_id
+        data_tests:
+          - not_null
+          - relationships: {to: ref('dim_merchant'), field: merchant_id}
+  - name: fct_open_exceptions
+    columns:
+      - name: exception_type
+        data_tests: [unique, not_null]

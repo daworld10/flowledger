@@ -386,3 +386,6 @@ def refund_payment(payment_id: UUID, body: RefundIn, idempotency_key: str = Head
 
 from app.recon_api import router as recon_router  # noqa: E402
 app.include_router(recon_router)
+
+from app.reports_api import router as reports_router  # noqa: E402
+app.include_router(reports_router)

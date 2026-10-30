@@ -1,0 +1,41 @@
+[0m19:51:45  Running with dbt=1.8.8
+[0m19:51:45  Registered adapter: postgres=1.8.2
+[0m19:51:45  Unable to do partial parsing because saved manifest not found. Starting full parse.
+[0m19:51:46  Found 14 models, 9 sources, 423 macros
+[0m19:51:46  
+[0m19:51:46  Concurrency: 2 threads (target='dev')
+[0m19:51:46  
+[0m19:51:46  1 of 14 START sql table model reporting.dim_merchant ........................... [RUN]
+[0m19:51:46  2 of 14 START sql view model reporting.stg_event_history ....................... [RUN]
+[0m19:51:46  2 of 14 OK created sql view model reporting.stg_event_history .................. [[32mCREATE VIEW[0m in 0.20s]
+[0m19:51:46  1 of 14 OK created sql table model reporting.dim_merchant ...................... [[32mSELECT 3[0m in 0.20s]
+[0m19:51:46  3 of 14 START sql view model reporting.stg_exception_status .................... [RUN]
+[0m19:51:46  4 of 14 START sql view model reporting.stg_movements ........................... [RUN]
+[0m19:51:46  3 of 14 OK created sql view model reporting.stg_exception_status ............... [[32mCREATE VIEW[0m in 0.05s]
+[0m19:51:46  5 of 14 START sql view model reporting.stg_payment_attempts .................... [RUN]
+[0m19:51:46  4 of 14 OK created sql view model reporting.stg_movements ...................... [[32mCREATE VIEW[0m in 0.05s]
+[0m19:51:46  6 of 14 START sql view model reporting.stg_recon_matches ....................... [RUN]
+[0m19:51:46  5 of 14 OK created sql view model reporting.stg_payment_attempts ............... [[32mCREATE VIEW[0m in 0.05s]
+[0m19:51:46  6 of 14 OK created sql view model reporting.stg_recon_matches .................. [[32mCREATE VIEW[0m in 0.05s]
+[0m19:51:46  7 of 14 START sql view model reporting.stg_settlement_files .................... [RUN]
+[0m19:51:46  8 of 14 START sql view model reporting.stg_outcome_events ...................... [RUN]
+[0m19:51:46  7 of 14 OK created sql view model reporting.stg_settlement_files ............... [[32mCREATE VIEW[0m in 0.05s]
+[0m19:51:46  9 of 14 START sql view model reporting.stg_risk_evaluations .................... [RUN]
+[0m19:51:46  8 of 14 OK created sql view model reporting.stg_outcome_events ................. [[32mCREATE VIEW[0m in 0.05s]
+[0m19:51:46  10 of 14 START sql table model reporting.fct_open_exceptions ................... [RUN]
+[0m19:51:46  9 of 14 OK created sql view model reporting.stg_risk_evaluations ............... [[32mCREATE VIEW[0m in 0.05s]
+[0m19:51:46  11 of 14 START sql table model reporting.fct_money_daily ....................... [RUN]
+[0m19:51:46  10 of 14 OK created sql table model reporting.fct_open_exceptions .............. [[32mSELECT 5[0m in 0.05s]
+[0m19:51:46  12 of 14 START sql table model reporting.fct_attempts_daily .................... [RUN]
+[0m19:51:46  12 of 14 OK created sql table model reporting.fct_attempts_daily ............... [[32mSELECT 3[0m in 0.05s]
+[0m19:51:46  13 of 14 START sql table model reporting.fct_reconciliation_daily .............. [RUN]
+[0m19:51:46  11 of 14 OK created sql table model reporting.fct_money_daily .................. [[32mSELECT 3[0m in 0.06s]
+[0m19:51:46  14 of 14 START sql table model reporting.fct_risk_flags_daily .................. [RUN]
+[0m19:51:47  13 of 14 OK created sql table model reporting.fct_reconciliation_daily ......... [[32mSELECT 2[0m in 0.06s]
+[0m19:51:47  14 of 14 OK created sql table model reporting.fct_risk_flags_daily ............. [[32mSELECT 6[0m in 0.05s]
+[0m19:51:47  
+[0m19:51:47  Finished running 8 view models, 6 table models in 0 hours 0 minutes and 0.65 seconds (0.65s).
+[0m19:51:47  
+[0m19:51:47  [32mCompleted successfully[0m
+[0m19:51:47  
+[0m19:51:47  Done. PASS=14 WARN=0 ERROR=0 SKIP=0 TOTAL=14

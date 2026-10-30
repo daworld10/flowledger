@@ -73,3 +73,16 @@ Not verified / not done:
 - React pages #recon (summary + runs) and #exceptions (filter, detail, audit history, resolve with required note) built in frontend/src/Recon.tsx; same bounded polling (5 s, 120 polls), synthetic-data label and error banner pattern as other pages. Docker build (including TypeScript compile) passed.
 - Verified: pages render real data through FastAPI; a resolve done in the browser moved counts from 4 open/1 resolved to 3 open/2 resolved (tests/phase6_frontend_manual_checks.txt).
 - Not verified: no automated frontend tests; error banner on these pages not exercised with the API down.
+
+## Phase 7 (in progress) — 2026-10-30
+Implemented and verified (tests/results/phase7_*.txt):
+- analytics/METRICS.md defines 8 metrics (grain, numerator/denominator, time basis, exclusions, source).
+- dbt project (dbt-core 1.8.8 + dbt-postgres 1.8.2, on-demand container, schema `reporting`): 8 staging views, 5 fact tables + dim_merchant.
+- `dbt run` succeeded; fixture merchants reproduce expected totals (OK 39000/2500/36500, match rate 1.0000; BAD 26500/1000/25500, match rate 0.6667).
+- `dbt test`: 29 of 29 passed (keys, accepted values, ledger totals, attempts vs events, fixture totals, rate ranges, no duplicate event ids, no "revenue" labels).
+- Reporting API (/reports/*) reads only the reporting schema; returns 503 if tables are not built.
+Not verified / not done:
+- React historical report page (not built yet).
+- Duplicate-event inflation was not tested by injecting a duplicate: event_history has a primary key on event_id so one cannot be stored; staging also de-duplicates and a test flags source duplicates.
+- Reporting tables are rebuilt manually with dbt and can lag live data; the git warning in `dbt debug` is harmless (no packages used).
+- Known item for the Phase 8 secrets review: some committed compose files contain the local development database password; move to .env before release.

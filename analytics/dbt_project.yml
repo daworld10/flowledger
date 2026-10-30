@@ -1,0 +1,11 @@
+name: flowledger_analytics
+version: "1.0.0"
+config-version: 2
+profile: flowledger
+model-paths: ["models"]
+models:
+  flowledger_analytics:
+    staging:
+      +materialized: view
+    marts:
+      +materialized: table

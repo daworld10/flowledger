@@ -1,0 +1,6 @@
+app.payment_attempts: id uuid, payment_id uuid, attempt_number integer, status text, failure_reason text, created_at timestamp with time zone
+projection.event_history: event_id uuid, event_type text, aggregate_id uuid, payload jsonb, event_created_at timestamp with time zone, kafka_partition integer, kafka_offset bigint, received_at timestamp with time zone
+projection.movements: movement_id uuid, payment_id uuid, merchant_id uuid, movement_type text, amount_cents bigint, currency character, occurred_at timestamp with time zone, refund_id uuid
+projection.payment_read_model: payment_id uuid, merchant_id uuid, amount_cents bigint, currency character, status text, payment_created_at timestamp with time zone, last_event_id uuid, updated_at timestamp with time zone, refunded_cents bigint
+risk.evaluations: id bigint, event_id uuid, payment_id uuid, rule_id text, rule_version integer, outcome text, reason text, evaluated_at timestamp with time zone, revision integer
+risk.payment_facts: event_id uuid, payment_id uuid, merchant_id uuid, amount_cents bigint, event_created_at timestamp with time zone

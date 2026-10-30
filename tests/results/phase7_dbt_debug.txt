@@ -1,0 +1,38 @@
+[0m19:49:45  Running with dbt=1.8.8
+[0m19:49:45  dbt version: 1.8.8
+[0m19:49:45  python version: 3.12.16
+[0m19:49:45  python path: /usr/local/bin/python3.12
+[0m19:49:45  os info: Linux-6.18.56-125.164.amzn2023.x86_64-x86_64-with-glibc2.41
+[0m19:49:45  Using profiles dir at /dbt
+[0m19:49:45  Using profiles.yml file at /dbt/profiles.yml
+[0m19:49:45  Using dbt_project.yml file at /dbt/dbt_project.yml
+[0m19:49:45  adapter type: postgres
+[0m19:49:45  adapter version: 1.8.2
+[0m19:49:45  Configuration:
+[0m19:49:45    profiles.yml file [[32mOK found and valid[0m]
+[0m19:49:45    dbt_project.yml file [[32mOK found and valid[0m]
+[0m19:49:45  Required dependencies:
+[0m19:49:45   - git [[31mERROR[0m]
+
+[0m19:49:45  Connection:
+[0m19:49:45    host: postgres
+[0m19:49:45    port: 5432
+[0m19:49:45    user: flowledger
+[0m19:49:45    database: flowledger
+[0m19:49:45    schema: reporting
+[0m19:49:45    connect_timeout: 10
+[0m19:49:45    role: None
+[0m19:49:45    search_path: None
+[0m19:49:45    keepalives_idle: 0
+[0m19:49:45    sslmode: None
+[0m19:49:45    sslcert: None
+[0m19:49:45    sslkey: None
+[0m19:49:45    sslrootcert: None
+[0m19:49:45    application_name: dbt
+[0m19:49:45    retries: 1
+[0m19:49:45  Registered adapter: postgres=1.8.2
+[0m19:49:45    Connection test: [[32mOK connection ok[0m]
+
+[0m19:49:45  [31m1 check failed:[0m
+[0m19:49:45  Error from git --help: Could not find command, ensure it is in the user's PATH: "git"
+

@@ -1,0 +1,6 @@
+meta             {"synthetic":true,"currency":"USD","built_at_utc":"2026-10-30T19:51:46.899643","note":"Rebuilt on demand with dbt; may lag live data. Amounts are paym
+money            {"synthetic":true,"rows":[{"day":"2026-10-30","merchant_id":"97f2e4ae-d832-4bf7-9921-a8dab6164b99","merchant_name":"Recon Test BAD 1793388317","captur
+attempts         {"synthetic":true,"rows":[{"day":"2026-10-30","merchant_id":"97f2e4ae-d832-4bf7-9921-a8dab6164b99","merchant_name":"Recon Test BAD 1793388317","succee
+risk             {"synthetic":true,"advisory_only":true,"rows":[{"day":"2026-10-30","rule_id":"R1_HIGH_AMOUNT","evaluations":35,"flag_count":3,"flagged_payments":3},{"
+reconciliation   {"synthetic":true,"rows":[{"day":"2026-10-30","merchant_id":"97f2e4ae-d832-4bf7-9921-a8dab6164b99","merchant_name":"Recon Test BAD 1793388317","expect
+open-exceptions  {"synthetic":true,"rows":[{"exception_type":"AMOUNT_MISMATCH","open_exceptions":0,"resolved_exceptions":1,"total_exceptions":1,"as_of_utc":"2026-10-30

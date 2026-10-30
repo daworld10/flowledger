@@ -1,0 +1,15 @@
+# FlowLedger metric definitions (synthetic data only)
+
+General rules: all timestamps UTC; "day" = UTC calendar day; money = integer USD cents (rows with another currency are excluded and would be a data error);
+amounts are payment volume, NOT recognized revenue; every metric reads de-duplicated sources (see "Source" per metric); reporting tables live in schema `reporting`.
+
+| # | Metric | Grain | Numerator / definition | Denominator | Time basis | Exclusions | Source |
+|---|--------|-------|------------------------|-------------|------------|------------|--------|
+| 1 | attempt_success_rate | day x merchant | attempts with status SUCCEEDED | attempts with status SUCCEEDED or FAILED | attempt created_at (UTC day) | STARTED (unfinished) attempts; days/merchants with no finished attempts show NULL, not 0 | app.payment_attempts (authoritative); cross-checked against payment.captured/failed events in projection.event_history |
+| 2 | captured_amount_cents | day x merchant | sum of amount_cents of CAPTURE movements | - | movement occurred_at | refunds; non-USD | projection.movements (movement_id = event id, primary key, so duplicate events cannot add twice) |
+| 3 | refunded_amount_cents | day x merchant | sum of amount_cents of REFUND movements | - | refund occurred_at (the refund day, not the original capture day) | captures; non-USD | projection.movements |
+| 4 | net_captured_amount_cents | day x merchant | captured_amount_cents - refunded_amount_cents of the same day/merchant (may be negative on a refund-only day) | - | same as 2 and 3 | not revenue: ignores fees, chargebacks and settlement timing | derived from 2 and 3 |
+| 5 | advisory_risk_flag_count | day x rule_id | current (latest-revision) evaluations with outcome FLAG; flagged_payments = distinct payments among them | - | event time of the evaluated event (event_history.event_created_at) | PASS evaluations; superseded revisions. Flags are advisory, not proven fraud | risk.current_evaluations joined to projection.event_history |
+| 6 | reconciliation_match_rate | merchant x settlement day | movements (CAPTURE or REFUND on that UTC day) that have a row in recon.matches | movements for that merchant/day | movement occurred_at day | merchant-days with no ingested settlement file (not yet reconciled, not counted as failures); NULL when the denominator is 0 | projection.movements, recon.settlement_files, recon.matches |
+| 7 | open_exceptions | exception_type (snapshot) | exceptions whose latest audit event is not RESOLVED | - | as of the time dbt ran (a snapshot, not a time series) | RESOLVED exceptions (history stays in recon.exception_events) | recon.exception_status |
+| 8 | settlement_delay_seconds (avg, max) | merchant x settlement day | first_seen_at of the settlement file that matched the movement minus the movement's occurred_at | matched movements | movement occurred_at day | unmatched movements. In this synthetic project this is the time until the file was ingested, not a real bank settlement delay | recon.matches, recon.settlement_files, projection.movements |

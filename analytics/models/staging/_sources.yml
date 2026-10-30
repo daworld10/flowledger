@@ -1,0 +1,14 @@
+version: 2
+sources:
+  - name: projection
+    schema: projection
+    tables: [{name: event_history}, {name: movements}, {name: payment_read_model}]
+  - name: app
+    schema: app
+    tables: [{name: payment_attempts}, {name: merchants}]
+  - name: risk
+    schema: risk
+    tables: [{name: current_evaluations}]
+  - name: recon
+    schema: recon
+    tables: [{name: settlement_files}, {name: matches}, {name: exception_status}]

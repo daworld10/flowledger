@@ -1,0 +1,14 @@
+# On-demand dbt runner. Not started by "up"; run with: docker compose run --rm dbt <command>
+services:
+  dbt:
+    build: ../analytics
+    profiles: ["dbt"]
+    working_dir: /dbt
+    volumes:
+      - ../analytics:/dbt:ro
+    environment:
+      DBT_USER: flowledger
+      DBT_PASSWORD: ${DBT_PASSWORD}
+      DBT_PROFILES_DIR: /dbt
+      DBT_TARGET_PATH: /tmp/target
+      DBT_LOG_PATH: /tmp/logs
