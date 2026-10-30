@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { ReconView } from "./Recon";
 import { Detail, PaymentRow, RiskEval, RiskFlag, RiskSummary, Summary, getJson, usd } from "./api";
 
 const POLL_MS = 5000;
@@ -246,7 +247,7 @@ export default function App() {
         <h1>FlowLedger</h1>
         <span className="badge">SYNTHETIC DATA &mdash; no real payments or customers</span>
         <nav>
-          <a href="#">Payments</a> &middot; <a href="#risk">Risk flags</a>
+          <a href="#">Payments</a> &middot; <a href="#risk">Risk flags</a> &middot; <a href="#recon">Reconciliation</a> &middot; <a href="#exceptions">Exceptions</a>
         </nav>
       </header>
 
@@ -266,7 +267,9 @@ export default function App() {
 
       {error && <div className="error">Cannot reach the API right now: {error}. Showing the last data received.</div>}
 
-      {sel === "risk" ? (
+      {sel === "recon" || sel === "exceptions" ? (
+        <ReconView page={sel as "recon" | "exceptions"} />
+      ) : sel === "risk" ? (
         <RiskView />
       ) : sel ? (
         <DetailView id={sel} />

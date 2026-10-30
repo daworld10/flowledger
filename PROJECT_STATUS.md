@@ -68,3 +68,8 @@ Not verified / not done:
 - Files that arrive before their movements are projected would report MISSING_SETTLEMENT; no automatic re-check.
 - Resolve has no authentication; the actor is the fixed string "operator" (synthetic demo only).
 - No reopen endpoint (schema allows REOPENED events).
+
+## Phase 6 (frontend part) — 2026-10-30
+- React pages #recon (summary + runs) and #exceptions (filter, detail, audit history, resolve with required note) built in frontend/src/Recon.tsx; same bounded polling (5 s, 120 polls), synthetic-data label and error banner pattern as other pages. Docker build (including TypeScript compile) passed.
+- Verified: pages render real data through FastAPI; a resolve done in the browser moved counts from 4 open/1 resolved to 3 open/2 resolved (tests/phase6_frontend_manual_checks.txt).
+- Not verified: no automated frontend tests; error banner on these pages not exercised with the API down.

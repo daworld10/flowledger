@@ -1,0 +1,6 @@
+Phase 6 frontend manual checks - 2026-10-30 (synthetic data)
+1. Frontend image rebuilt with TypeScript compile in the Docker build: no errors. Bundle contains the new views.
+2. #recon (checked via the built-in browser pane through port forward): 2 files, 5 runs, 8 matched movements ($586.00), open/resolved counts, runs table with per-run counts; reprocessing runs show New exc. = 0.
+3. #exceptions: open list showed 4 rows (DUPLICATE_LINE, INVALID_LINE, UNEXPECTED_LINE, MISSING_SETTLEMENT); resolved AMOUNT_MISMATCH correctly hidden by the open filter.
+4. User clicked Open on INVALID_LINE, entered a note, clicked Mark resolved in their own browser: the page then showed 3 open / 2 resolved (confirmed by Claude on #recon).
+Not checked: filter=resolved/all views visually, error banner on this page when the API is down, narrow-screen layout beyond a quick look.
