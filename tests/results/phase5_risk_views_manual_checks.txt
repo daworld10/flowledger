@@ -1,0 +1,6 @@
+Phase 5 risk views manual browser checks, 2026-10-30 (synthetic data only)
+- /api/risk/summary: R1 v1 3 flags, R2 v1 4 flags, R3 v1 2 flags, each of 31 evaluated; payments_not_yet_risk_evaluated 0.
+- Risk flags page (#risk) lists the 9 current flags with rule, version, revision, reason, amount; advisory label shown ("Not proof of fraud"); pending count and last-evaluation time shown.
+- Two R3 flags display revision 2 (PASS first, FLAG after the related payment arrived).
+- Payment detail page shows event history plus a Risk evaluation section (3 PASS rows with reasons for a 5555-cent payment).
+Not verified: error banner on the risk page; empty-state text on the risk page; no automated frontend tests.

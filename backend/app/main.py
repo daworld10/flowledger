@@ -181,3 +181,82 @@ def summary():
         "payments_not_yet_projected": authoritative["n"] - t["n"],
         "outbox_unpublished": unpublished["n"],
     }
+
+
+# ---- Read-only risk views (Phase 5). Advisory flags, not proof of fraud. ----
+@app.get("/risk/summary")
+def risk_summary():
+    with psycopg.connect(DATABASE_URL, row_factory=dict_row) as conn:
+        rules = conn.execute(
+            "select rule_id, rule_version, count(*)::bigint as evaluated, "
+            "(count(*) filter (where outcome = 'FLAG'))::bigint as flags "
+            "from risk.current_evaluations group by 1, 2 order by 1, 2"
+        ).fetchall()
+        last = conn.execute("select max(evaluated_at) as t from risk.evaluations").fetchone()
+        behind = conn.execute(
+            "select count(*)::bigint as n from projection.payment_read_model p "
+            "where not exists (select 1 from risk.payment_facts f where f.payment_id = p.payment_id)"
+        ).fetchone()
+    return {
+        "synthetic_data": True,
+        "advisory_only": True,
+        "rules": [dict(r) for r in rules],
+        "last_evaluation": _iso(last["t"]),
+        "payments_not_yet_risk_evaluated": behind["n"],
+    }
+
+
+@app.get("/risk/flags")
+def risk_flags(limit: int = 50):
+    limit = max(1, min(limit, 200))
+    with psycopg.connect(DATABASE_URL, row_factory=dict_row) as conn:
+        rows = conn.execute(
+            "select e.event_id, e.payment_id, e.rule_id, e.rule_version, e.revision, e.reason, "
+            "e.evaluated_at, f.amount_cents, f.merchant_id "
+            "from risk.current_evaluations e left join risk.payment_facts f on f.event_id = e.event_id "
+            "where e.outcome = 'FLAG' order by e.evaluated_at desc, e.event_id limit %s",
+            (limit,),
+        ).fetchall()
+    return {
+        "synthetic_data": True,
+        "advisory_only": True,
+        "flags": [
+            {
+                "event_id": str(r["event_id"]),
+                "payment_id": str(r["payment_id"]),
+                "rule_id": r["rule_id"],
+                "rule_version": r["rule_version"],
+                "revision": r["revision"],
+                "reason": r["reason"],
+                "evaluated_at": _iso(r["evaluated_at"]),
+                "amount_cents": r["amount_cents"],
+                "merchant_id": str(r["merchant_id"]) if r["merchant_id"] else None,
+            }
+            for r in rows
+        ],
+    }
+
+
+@app.get("/risk/payments/{payment_id}")
+def risk_for_payment(payment_id: UUID):
+    with psycopg.connect(DATABASE_URL, row_factory=dict_row) as conn:
+        rows = conn.execute(
+            "select rule_id, rule_version, outcome, reason, revision, evaluated_at "
+            "from risk.current_evaluations where payment_id = %s order by rule_id",
+            (payment_id,),
+        ).fetchall()
+    return {
+        "synthetic_data": True,
+        "advisory_only": True,
+        "evaluations": [
+            {
+                "rule_id": r["rule_id"],
+                "rule_version": r["rule_version"],
+                "outcome": r["outcome"],
+                "reason": r["reason"],
+                "revision": r["revision"],
+                "evaluated_at": _iso(r["evaluated_at"]),
+            }
+            for r in rows
+        ],
+    }

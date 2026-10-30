@@ -1,8 +1,145 @@
 import { useCallback, useEffect, useState } from "react";
-import { Detail, PaymentRow, Summary, getJson, usd } from "./api";
+import { Detail, PaymentRow, RiskEval, RiskFlag, RiskSummary, Summary, getJson, usd } from "./api";
 
 const POLL_MS = 5000;
 const MAX_POLLS = 120; // bounded polling: 10 minutes, then pause
+
+const ADVISORY = "Advisory signals from simple, versioned rules. Not proof of fraud.";
+
+function PaymentRisk({ id }: { id: string }) {
+  const [rows, setRows] = useState<RiskEval[] | null>(null);
+  const [note, setNote] = useState("Loading risk results...");
+  useEffect(() => {
+    let live = true;
+    getJson<{ evaluations: RiskEval[] }>(`/risk/payments/${id}`)
+      .then((r) => {
+        if (!live || !r.body) return;
+        if (r.body.evaluations.length === 0) setNote("Not risk-evaluated yet (pending).");
+        else setRows(r.body.evaluations);
+      })
+      .catch((e) => live && setNote(`Could not load risk results: ${String(e)}`));
+    return () => {
+      live = false;
+    };
+  }, [id]);
+  return (
+    <>
+      <h3>Risk evaluation</h3>
+      <p className="muted">{ADVISORY}</p>
+      {!rows && <p>{note}</p>}
+      {rows && (
+        <ul>
+          {rows.map((r) => (
+            <li key={r.rule_id}>
+              <b>{r.outcome}</b> &middot; {r.rule_id} v{r.rule_version} (revision {r.revision}) &middot; {r.reason}
+            </li>
+          ))}
+        </ul>
+      )}
+    </>
+  );
+}
+
+function RiskView() {
+  const [summary, setSummary] = useState<RiskSummary | null>(null);
+  const [flags, setFlags] = useState<RiskFlag[]>([]);
+  const [error, setError] = useState<string | null>(null);
+  const [loaded, setLoaded] = useState(false);
+  const [at, setAt] = useState<Date | null>(null);
+
+  const load = useCallback(async () => {
+    try {
+      const [s, f] = await Promise.all([
+        getJson<RiskSummary>("/risk/summary"),
+        getJson<{ flags: RiskFlag[] }>("/risk/flags?limit=50"),
+      ]);
+      if (s.body) setSummary(s.body);
+      if (f.body) setFlags(f.body.flags);
+      setError(null);
+      setLoaded(true);
+      setAt(new Date());
+    } catch (e) {
+      setError(String(e));
+    }
+  }, []);
+
+  useEffect(() => {
+    load();
+    let n = 0;
+    const t = setInterval(() => {
+      n += 1;
+      if (n > MAX_POLLS) {
+        clearInterval(t);
+        return;
+      }
+      load();
+    }, POLL_MS);
+    return () => clearInterval(t);
+  }, [load]);
+
+  return (
+    <>
+      <section className="card">
+        <h2>Risk flags (advisory)</h2>
+        <p className="muted">
+          {ADVISORY} {at ? `Last refreshed ${at.toLocaleTimeString()}.` : "Not loaded yet."}{" "}
+          <button onClick={load}>Refresh now</button>
+        </p>
+        {error && <div className="error">Cannot reach the API right now: {error}. Showing the last data received.</div>}
+        {summary && (
+          <>
+            <ul>
+              {summary.rules.map((r) => (
+                <li key={`${r.rule_id}-${r.rule_version}`}>
+                  {r.rule_id} v{r.rule_version}: {r.flags} flag(s) of {r.evaluated} evaluated
+                </li>
+              ))}
+            </ul>
+            <p className="muted">
+              Pending: {summary.payments_not_yet_risk_evaluated} payment(s) not yet risk-evaluated &middot; last
+              evaluation {summary.last_evaluation ?? "never"}. A flag can appear after the payment itself when a related
+              event arrives later.
+            </p>
+          </>
+        )}
+      </section>
+      <section className="card">
+        <h2>Current flags (latest 50)</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Payment</th>
+              <th>Amount</th>
+              <th>Rule</th>
+              <th>Why</th>
+              <th>Evaluated (UTC)</th>
+            </tr>
+          </thead>
+          <tbody>
+            {flags.map((f) => (
+              <tr key={`${f.event_id}-${f.rule_id}`}>
+                <td>
+                  <a href={`#${f.payment_id}`}>{f.payment_id.slice(0, 8)}</a>
+                </td>
+                <td>{f.amount_cents === null ? "?" : usd(f.amount_cents)}</td>
+                <td>
+                  {f.rule_id} v{f.rule_version} (rev {f.revision})
+                </td>
+                <td>{f.reason}</td>
+                <td>{f.evaluated_at}</td>
+              </tr>
+            ))}
+            {flags.length === 0 && (
+              <tr>
+                <td colSpan={5}>{loaded ? "No flags." : error ? "No data received yet." : "Loading..."}</td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </section>
+    </>
+  );
+}
 
 function DetailView({ id }: { id: string }) {
   const [detail, setDetail] = useState<Detail | null>(null);
@@ -47,6 +184,7 @@ function DetailView({ id }: { id: string }) {
               </li>
             ))}
           </ul>
+          <PaymentRisk id={id} />
         </>
       )}
     </section>
@@ -107,6 +245,9 @@ export default function App() {
       <header>
         <h1>FlowLedger</h1>
         <span className="badge">SYNTHETIC DATA &mdash; no real payments or customers</span>
+        <nav>
+          <a href="#">Payments</a> &middot; <a href="#risk">Risk flags</a>
+        </nav>
       </header>
 
       <p className="muted">
@@ -125,7 +266,9 @@ export default function App() {
 
       {error && <div className="error">Cannot reach the API right now: {error}. Showing the last data received.</div>}
 
-      {sel ? (
+      {sel === "risk" ? (
+        <RiskView />
+      ) : sel ? (
         <DetailView id={sel} />
       ) : (
         <>

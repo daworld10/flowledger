@@ -38,3 +38,29 @@ export async function getJson<T>(path: string): Promise<{ status: number; body: 
 export function usd(cents: number): string {
   return "$" + (cents / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
+
+export type RiskRule = { rule_id: string; rule_version: number; evaluated: number; flags: number };
+export type RiskSummary = {
+  rules: RiskRule[];
+  last_evaluation: string | null;
+  payments_not_yet_risk_evaluated: number;
+};
+export type RiskFlag = {
+  event_id: string;
+  payment_id: string;
+  rule_id: string;
+  rule_version: number;
+  revision: number;
+  reason: string;
+  evaluated_at: string;
+  amount_cents: number | null;
+  merchant_id: string | null;
+};
+export type RiskEval = {
+  rule_id: string;
+  rule_version: number;
+  outcome: string;
+  reason: string;
+  revision: number;
+  evaluated_at: string;
+};
