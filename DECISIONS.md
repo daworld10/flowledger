@@ -20,3 +20,9 @@
 - Rules use event time, thresholds are fixed constants with explicit versions: R1 amount >= $1,000.00; R2 3+ payments from one merchant within 60s; R3 same merchant and amount 2+ within 10 minutes. They are advisory flags only.
 - The risk consumer keeps its own facts table (risk.payment_facts), so it does not depend on another consumer's tables.
 - Found by testing: payments are keyed by payment ID, so one merchant's events spread over partitions and arrive in any order. Evaluating each event once on arrival missed flags (run 1). Fix: on each arrival, re-evaluate that merchant's events within +/-10 minutes; a changed outcome is appended as a new revision (risk.evaluations is append-only by convention, risk.current_evaluations shows the latest). Results are order-independent once the events have been processed; a flag can appear later than the event itself.
+
+## Phase 5b decisions (archive)
+- Objects are keyed by partition and first offset, with lineage in every line; a re-written batch overwrites instead of duplicating. A crash between write and commit can leave an overlapping object; verify.py reports overlaps, it does not hide them.
+- Offsets are committed only after S3 confirms the write; failed writes seek back and retry, bounded (10 consecutive failures, then exit).
+- AWS access uses an EC2 instance role (flowledger-ec2-archive-role) with one policy limited to s3:PutObject/GetObject on archive/* and s3:ListBucket for the archive/ prefix of the one bucket. The instance metadata hop limit is 2 so containers can reach the role credentials (IMDSv2 still required). Phase 6 will need a separate prefix added to the policy.
+- Kafka retention is 24h on a single broker, so the S3 archive is the only long-lived raw copy.

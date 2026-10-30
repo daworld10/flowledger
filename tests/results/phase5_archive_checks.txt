@@ -1,0 +1,52 @@
+== 1 baseline
+objects=3 distinct_records=29 distinct_event_ids=27 overlapping_duplicate_records=0
+partition 0: offsets 0..3 records=4 gaps=[] kafka_log_end=4 covers_to_end=True
+partition 1: offsets 0..13 records=14 gaps=[] kafka_log_end=14 covers_to_end=True
+partition 2: offsets 0..10 records=11 gaps=[] kafka_log_end=11 covers_to_end=True
+RESULT: OK, no gaps and covers the log end
+== 2 archive consumer stopped; 3 payments created meanwhile
+== 3 restart with the first 2 S3 writes forced to fail (test hook)
+-- log (failures, retries, writes, commits):
+archive-consumer-1  | {"ts": "2026-10-30T18:33:41.177251+00:00", "level": "info", "svc": "archive-consumer", "msg": "started", "bucket": "flowledger-dharshan-archive-2610", "batch_max": 100, "batch_seconds": 10.0, "simulate_put_fa
+archive-consumer-1  | {"ts": "2026-10-30T18:33:51.190807+00:00", "level": "error", "svc": "archive-consumer", "msg": "archive write failed; will retry from first offset", "error": "RuntimeError: simulated S3 put failure (test hook
+archive-consumer-1  | {"ts": "2026-10-30T18:33:53.191091+00:00", "level": "error", "svc": "archive-consumer", "msg": "archive write failed; will retry from first offset", "error": "RuntimeError: simulated S3 put failure (test hook
+archive-consumer-1  | {"ts": "2026-10-30T18:33:57.259225+00:00", "level": "info", "svc": "archive-consumer", "msg": "object written", "key": "archive/payment-events/partition=1/first-00000000000000000014.jsonl", "first": 14, "last
+archive-consumer-1  | {"ts": "2026-10-30T18:33:57.260810+00:00", "level": "info", "svc": "archive-consumer", "msg": "offset committed", "partition": 1, "next_offset": 15}
+archive-consumer-1  | {"ts": "2026-10-30T18:34:07.292367+00:00", "level": "info", "svc": "archive-consumer", "msg": "object written", "key": "archive/payment-events/partition=2/first-00000000000000000011.jsonl", "first": 11, "last
+archive-consumer-1  | {"ts": "2026-10-30T18:34:07.293692+00:00", "level": "info", "svc": "archive-consumer", "msg": "offset committed", "partition": 2, "next_offset": 12}
+archive-consumer-1  | {"ts": "2026-10-30T18:34:07.317328+00:00", "level": "info", "svc": "archive-consumer", "msg": "object written", "key": "archive/payment-events/partition=0/first-00000000000000000004.jsonl", "first": 4, "last"
+archive-consumer-1  | {"ts": "2026-10-30T18:34:07.318538+00:00", "level": "info", "svc": "archive-consumer", "msg": "offset committed", "partition": 0, "next_offset": 5}
+-- verify after failures:
+objects=6 distinct_records=32 distinct_event_ids=30 overlapping_duplicate_records=0
+partition 0: offsets 0..4 records=5 gaps=[] kafka_log_end=5 covers_to_end=True
+partition 1: offsets 0..14 records=15 gaps=[] kafka_log_end=15 covers_to_end=True
+partition 2: offsets 0..11 records=12 gaps=[] kafka_log_end=12 covers_to_end=True
+RESULT: OK, no gaps and covers the log end
+== 4 back to normal; stop, create 1 payment, restart (recovery)
+objects=7 distinct_records=33 distinct_event_ids=31 overlapping_duplicate_records=0
+partition 0: offsets 0..4 records=5 gaps=[] kafka_log_end=5 covers_to_end=True
+partition 1: offsets 0..15 records=16 gaps=[] kafka_log_end=16 covers_to_end=True
+partition 2: offsets 0..11 records=12 gaps=[] kafka_log_end=12 covers_to_end=True
+RESULT: OK, no gaps and covers the log end
+== 5 lineage sample (newest object, first line, value truncated)
+archive/payment-events/partition=1/first-00000000000000000015.jsonl
+{
+ "event_id": "4e698a55-ece4-49f1-8bf2-2b0fc8043a6d",
+ "kafka_timestamp_ms": 1793385271396,
+ "key": "ed4fde30-a5f3-477b-9d8a-6e299b058938",
+ "offset": 15,
+ "partition": 1,
+ "topic": "payment-events",
+ "value_b64": "eyJldmVudF9pZCI6ICI0...",
+ "value_text": "{\"event_id\": \"4e698a55-ece4-49f1-8bf2-2b0fc8043a6d\", \"event_..."
+}
+== 6 consumer group lag (expect LAG 0 for all three groups)
+archive-consumer partition 2 lag 0
+archive-consumer partition 1 lag 0
+archive-consumer partition 0 lag 0
+risk-processor partition 2 lag 0
+risk-processor partition 1 lag 0
+risk-processor partition 0 lag 0
+payment-state-processor partition 2 lag 0
+payment-state-processor partition 1 lag 0
+payment-state-processor partition 0 lag 0

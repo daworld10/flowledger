@@ -40,3 +40,7 @@ Verified (tests/results/phase5_risk_checks.txt; the earlier failing run is kept 
 - Known fixtures trigger the expected flags. Risk processing did not change payment or read-model state (checksums equal). Risk and payment-state consumers run independently (risk stopped, payments still project; risk catches up). Replay from the start adds no duplicate evaluations. Offsets are committed only after the DB transaction commits. Consumer lag 0.
 Not verified / not done: risk views in the frontend; S3 archive consumer; automated (pytest) tests; behaviour under high volume.
 Flags are advisory signals, not proven fraud detection.
+
+## Update: Phase 5b (raw S3 archive) — verified; frontend risk views NOT done
+Verified (tests/results/phase5_archive_checks.txt): independent consumer group `archive-consumer` writes batches to s3://<private bucket>/archive/payment-events/partition=P/first-<offset>.jsonl; each record keeps topic, partition, offset, key, event_id header and the raw value (base64). Read back from S3: no gaps per partition and coverage up to Kafka's log end. With the first 2 S3 writes forced to fail (test hook), the consumer retried from the first offset and lost nothing; offsets were committed only after each successful write. Access is via the EC2 instance role; no keys exist anywhere.
+Not verified / not done: crash exactly between S3 write and offset commit (would leave an overlapping object; verify.py counts these); archive of other topics; lifecycle/retention rules on the bucket; risk views in the frontend (Phase 5 item still open).

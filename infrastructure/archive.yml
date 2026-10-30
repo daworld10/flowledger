@@ -1,0 +1,16 @@
+services:
+  archive-consumer:
+    build: ../workers/archive_consumer
+    init: true
+    restart: "on-failure:5"
+    environment:
+      KAFKA_BOOTSTRAP: kafka:9092
+      TOPIC: payment-events
+      ARCHIVE_BUCKET: flowledger-dharshan-archive-2610
+      AWS_REGION: us-east-2
+      AWS_DEFAULT_REGION: us-east-2
+      SIMULATE_PUT_FAILURES: "${SIMULATE_PUT_FAILURES:-0}"
+    depends_on:
+      kafka:
+        condition: service_healthy
+    mem_limit: 256m
