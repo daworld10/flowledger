@@ -26,3 +26,9 @@
 - Offsets are committed only after S3 confirms the write; failed writes seek back and retry, bounded (10 consecutive failures, then exit).
 - AWS access uses an EC2 instance role (flowledger-ec2-archive-role) with one policy limited to s3:PutObject/GetObject on archive/* and s3:ListBucket for the archive/ prefix of the one bucket. The instance metadata hop limit is 2 so containers can reach the role credentials (IMDSv2 still required). Phase 6 will need a separate prefix added to the policy.
 - Kafka retention is 24h on a single broker, so the S3 archive is the only long-lived raw copy.
+
+## Phase 6 prerequisite decisions
+- Payment outcomes are simulated by explicit API commands (capture, fail, refund), each idempotent and each writing state plus its outbox event in one transaction. Refund ids are derived deterministically from merchant + idempotency key so replays find the original refund.
+- A fully refunded payment stays CAPTURED (the schema has no REFUNDED status); refunded_cents on the read model and the movements ledger carry the refund state.
+- projection.movements is the "expected money" ledger for reconciliation: movement_id = causing event_id (replay-safe), append-only by trigger, rebuildable from preserved history with projection.backfill_movements().
+- Unknown event types are stored in the immutable history and otherwise ignored (never dead-lettered).

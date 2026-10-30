@@ -1,0 +1,39 @@
+(payment-state consumer stopped for this test so it does not see event types it does not know yet)
+== capture (expect 200, replayed False, CAPTURED)
+HTTP 200 | replayed: False | status: CAPTURED | refund: None | detail: None
+== same key again (expect 200, replayed True)
+HTTP 200 | replayed: True | status: CAPTURED | refund: None | detail: None
+== capture again with a new key (expect 409 cannot capture)
+HTTP 409 | replayed: None | status: None | refund: None | detail: payment is CAPTURED; cannot capture
+== refund 5000 (expect 200, refund 5000)
+HTTP 200 | replayed: False | status: None | refund: 5000 | detail: None
+== same refund key again (expect 200, replayed True)
+HTTP 200 | replayed: True | status: None | refund: 5000 | detail: None
+== same key, different amount (expect 409 key reused)
+HTTP 409 | replayed: None | status: None | refund: None | detail: idempotency key reused with a different request
+== refund 20000 (expect 409, remaining 15000)
+HTTP 409 | replayed: None | status: None | refund: None | detail: refund exceeds captured amount; remaining refundable 15000 cents
+== refund 15000 (expect 200)
+HTTP 200 | replayed: False | status: None | refund: 15000 | detail: None
+== refund 1 more (expect 409, remaining 0)
+HTTP 409 | replayed: None | status: None | refund: None | detail: refund exceeds captured amount; remaining refundable 0 cents
+== fail a pending payment (expect 200, FAILED)
+HTTP 200 | replayed: False | status: FAILED | refund: None | detail: None
+== capture the failed payment (expect 409)
+HTTP 409 | replayed: None | status: None | refund: None | detail: payment is FAILED; cannot capture
+== refund the failed payment (expect 409 only CAPTURED)
+HTTP 409 | replayed: None | status: None | refund: None | detail: payment is FAILED; only CAPTURED payments can be refunded
+== unknown payment (expect 404)
+HTTP 404 | replayed: None | status: None | refund: None | detail: payment not found
+== DB evidence for the captured+refunded payment (expect created|1, captured|1, refunded|2)
+payment.captured|1
+payment.created|1
+payment.refunded|2
+refunds count|sum (expect 2|20000): 2|20000
+attempts (expect 1|SUCCEEDED): 1|SUCCEEDED
+status (expect CAPTURED): CAPTURED
+== DB evidence for the failed payment (expect created|1, failed|1; attempt 1|FAILED; status FAILED)
+payment.created|1
+payment.failed|1
+attempts: 1|FAILED  status: FAILED
+refunds on failed payment (expect 0): 0

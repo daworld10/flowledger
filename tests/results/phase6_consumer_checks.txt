@@ -1,0 +1,31 @@
+== 1 consumer catches up on the backlog of new event types
+lag now: 0
+history|movements|processed|dead_letters: 37|3|37|1
+== 2 read model for the two payments from the outcomes test (expect 30000 FAILED refunded=0 and 20000 CAPTURED refunded=20000)
+30000 FAILED refunded=0
+20000 CAPTURED refunded=20000
+== 3 movements ledger (expect CAPTURE|1|20000 and REFUND|2|20000)
+ERROR:  aggregate functions are not allowed in GROUP BY
+LINE 1: select movement_type||'|'||count(*)||'|'||sum(amount_cents) ...
+                                   ^
+== 4 ledger vs authoritative app tables (each pair should be equal)
+captured: ledger 20000 vs app 20000
+refunded: ledger 20000 vs app 20000
+== 5 replay from the start (expect counts unchanged)
+1
+before: 37|3|37|1   after: 37|3|37|1
+duplicate-skipped log lines in last 90s: 38
+== 6 rebuild read model from history (expect same hash) and backfill (expect 0)
+rebuilt rows: 33
+read model identical after rebuild: YES
+backfill_movements inserted: 0
+== 7 ledger and history are append-only (expect two 'append-only' errors each)
+movements is append-only
+movements is append-only
+event_history is append-only
+== 8 lag (expect 0)
+payment-state-processor lag: 0
+
+--- check 3 re-run after fixing the test query (the first run's query had a GROUP BY bug in the test, not in the system):
+CAPTURE|1|20000
+REFUND|2|20000

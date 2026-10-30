@@ -260,3 +260,125 @@ def risk_for_payment(payment_id: UUID):
             for r in rows
         ],
     }
+
+
+# ---- Simulated payment outcomes (Phase 6 prerequisite). Synthetic: no real money moves. ----
+import hashlib  # noqa: E402
+from uuid import uuid5  # noqa: E402
+
+OUTCOME_NS = UUID("6f1c0a52-3d7e-4b8a-9c11-2f5e8a4d7b30")
+
+
+def _lock_payment(conn, payment_id):
+    p = conn.execute("select * from app.payments where id = %s for update", (payment_id,)).fetchone()
+    if p is None:
+        raise HTTPException(404, "payment not found")
+    return p
+
+
+def _claim(conn, merchant_id, key, payment_id, request_hash):
+    """True if this is the first use of the key; False for a same-request replay."""
+    row = conn.execute(
+        "insert into app.idempotency_keys (merchant_id, idempotency_key, request_hash, payment_id) "
+        "values (%s, %s, %s, %s) on conflict do nothing returning idempotency_key",
+        (merchant_id, key, request_hash, payment_id),
+    ).fetchone()
+    if row is not None:
+        return True
+    existing = conn.execute(
+        "select request_hash from app.idempotency_keys where merchant_id = %s and idempotency_key = %s",
+        (merchant_id, key),
+    ).fetchone()
+    if existing["request_hash"] != request_hash:
+        raise HTTPException(409, "idempotency key reused with a different request")
+    return False
+
+
+def _emit(conn, payment_id, event_type, payload):
+    conn.execute(
+        "insert into app.outbox_events (aggregate_id, event_type, payload) values (%s, %s, %s)",
+        (payment_id, event_type, Jsonb(payload)),
+    )
+
+
+def _attempt(conn, payment_id, status, reason=None):
+    n = conn.execute(
+        "select coalesce(max(attempt_number), 0) + 1 as n from app.payment_attempts where payment_id = %s",
+        (payment_id,),
+    ).fetchone()["n"]
+    conn.execute(
+        "insert into app.payment_attempts (payment_id, attempt_number, status, failure_reason) "
+        "values (%s, %s, %s, %s)",
+        (payment_id, n, status, reason),
+    )
+    return n
+
+
+def _outcome(payment_id, key, op, new_status, event_type, attempt_status, reason):
+    h = hashlib.sha256(f"{op}:{payment_id}".encode()).hexdigest()
+    with psycopg.connect(DATABASE_URL, row_factory=dict_row) as conn:
+        with conn.transaction():
+            p = _lock_payment(conn, payment_id)
+            if not _claim(conn, p["merchant_id"], key, payment_id, h):
+                return {"replayed": True, "payment": to_json(p)}
+            if p["status"] not in ("PENDING", "AUTHORIZED"):
+                raise HTTPException(409, f"payment is {p['status']}; cannot {op}")
+            n = _attempt(conn, payment_id, attempt_status, reason)
+            p = conn.execute(
+                "update app.payments set status = %s where id = %s returning *", (new_status, payment_id)
+            ).fetchone()
+            now = conn.execute("select now() as t").fetchone()["t"]
+            _emit(conn, payment_id, event_type, {
+                "payment_id": str(payment_id), "merchant_id": str(p["merchant_id"]),
+                "amount_cents": p["amount_cents"], "currency": p["currency"],
+                "status": new_status, "attempt_number": n, "occurred_at": now.isoformat(),
+            })
+            return {"replayed": False, "payment": to_json(p)}
+
+
+@app.post("/payments/{payment_id}/capture")
+def capture_payment(payment_id: UUID, idempotency_key: str = Header(min_length=1, max_length=200)):
+    return _outcome(payment_id, idempotency_key, "capture", "CAPTURED", "payment.captured", "SUCCEEDED", None)
+
+
+@app.post("/payments/{payment_id}/fail")
+def fail_payment(payment_id: UUID, idempotency_key: str = Header(min_length=1, max_length=200)):
+    return _outcome(payment_id, idempotency_key, "fail", "FAILED", "payment.failed", "FAILED", "simulated_decline")
+
+
+class RefundIn(BaseModel):
+    amount_cents: int = Field(gt=0, le=100_000_000)
+
+
+@app.post("/payments/{payment_id}/refund")
+def refund_payment(payment_id: UUID, body: RefundIn, idempotency_key: str = Header(min_length=1, max_length=200)):
+    h = hashlib.sha256(f"refund:{payment_id}:{body.amount_cents}".encode()).hexdigest()
+    with psycopg.connect(DATABASE_URL, row_factory=dict_row) as conn:
+        with conn.transaction():
+            p = _lock_payment(conn, payment_id)
+            refund_id = uuid5(OUTCOME_NS, f"refund:{p['merchant_id']}:{idempotency_key}")
+            if not _claim(conn, p["merchant_id"], idempotency_key, payment_id, h):
+                r = conn.execute("select * from app.refunds where id = %s", (refund_id,)).fetchone()
+                return {"replayed": True, "refund": {"id": str(r["id"]), "payment_id": str(r["payment_id"]),
+                        "amount_cents": r["amount_cents"], "status": r["status"]}}
+            if p["status"] != "CAPTURED":
+                raise HTTPException(409, f"payment is {p['status']}; only CAPTURED payments can be refunded")
+            done = int(conn.execute(
+                "select coalesce(sum(amount_cents), 0) as s from app.refunds "
+                "where payment_id = %s and status = 'COMPLETED'", (payment_id,)).fetchone()["s"])
+            remaining = p["amount_cents"] - done
+            if body.amount_cents > remaining:
+                raise HTTPException(409, f"refund exceeds captured amount; remaining refundable {remaining} cents")
+            r = conn.execute(
+                "insert into app.refunds (id, payment_id, amount_cents, status) "
+                "values (%s, %s, %s, 'COMPLETED') returning *",
+                (refund_id, payment_id, body.amount_cents)).fetchone()
+            now = conn.execute("select now() as t").fetchone()["t"]
+            _emit(conn, payment_id, "payment.refunded", {
+                "refund_id": str(refund_id), "payment_id": str(payment_id),
+                "merchant_id": str(p["merchant_id"]), "amount_cents": body.amount_cents,
+                "currency": p["currency"], "total_refunded_cents": done + body.amount_cents,
+                "occurred_at": now.isoformat(),
+            })
+            return {"replayed": False, "refund": {"id": str(r["id"]), "payment_id": str(payment_id),
+                    "amount_cents": r["amount_cents"], "status": r["status"]}}

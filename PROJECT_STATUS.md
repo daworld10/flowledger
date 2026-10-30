@@ -48,3 +48,9 @@ Not verified / not done: crash exactly between S3 write and offset commit (would
 ## Update: Phase 5 complete (risk views added)
 Risk flags page and per-payment risk section verified in a browser (tests/results/phase5_risk_views_manual_checks.txt). Read-only endpoints: /risk/summary, /risk/flags, /risk/payments/{id}. All labelled advisory, not proof of fraud.
 Not verified / not done: error banner on the risk page; automated tests; no pagination beyond latest 50.
+
+## Update: Phase 6 prerequisites (simulated outcomes + movements ledger) — reconciliation itself NOT started
+Verified (tests/results/phase6_outcomes_check.txt, phase6_consumer_checks.txt):
+- API: POST /payments/{id}/capture, /fail, /refund (idempotency key required; replay returns the same result, same key with a different request is 409; over-refund, wrong-state and unknown-payment rejected). State and outbox event commit together.
+- Payment-state consumer now handles payment.created/captured/failed/refunded; read model status and refunded_cents update; append-only projection.movements ledger (CAPTURE/REFUND, one row per event). Ledger totals equal app.payments/app.refunds totals. Replay adds nothing; read model rebuilds identically from history; ledger and history reject UPDATE/DELETE.
+Not done: settlement file generator, S3 settlement prefix, reconciliation worker, exceptions/audit tables, reconciliation pages; frontend does not yet show captures/refunds (only status text); no automated unit tests.
