@@ -33,3 +33,10 @@ Not verified / not done:
 Verified in a browser (tests/results/phase4_manual_checks.txt): payment list, detail with event history, operational totals, synthetic-data label, last-refreshed time, bounded polling, honest error banner when the API is down, recovery after restart.
 Reads go only through FastAPI (/payments, /payments/{id}, /summary), which read projection tables. Port 8080 is bound to 127.0.0.1 on the server.
 Not verified / not done: no automated frontend tests, no npm lockfile committed, status shown is always PENDING because only payment.created exists so far.
+
+## Update: Phase 5a (advisory risk rules) — verified; archive consumer NOT started
+Verified (tests/results/phase5_risk_checks.txt; the earlier failing run is kept in phase5_risk_checks_run1_order_dependent.txt):
+- Separate consumer group `risk-processor`; rules R1_HIGH_AMOUNT v1, R2_MERCHANT_BURST v1, R3_REPEAT_AMOUNT v1; each evaluation stores rule version, reason and the evaluated event.
+- Known fixtures trigger the expected flags. Risk processing did not change payment or read-model state (checksums equal). Risk and payment-state consumers run independently (risk stopped, payments still project; risk catches up). Replay from the start adds no duplicate evaluations. Offsets are committed only after the DB transaction commits. Consumer lag 0.
+Not verified / not done: risk views in the frontend; S3 archive consumer; automated (pytest) tests; behaviour under high volume.
+Flags are advisory signals, not proven fraud detection.

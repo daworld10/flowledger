@@ -1,0 +1,24 @@
+== 1 R1 high amount (expect R1 FLAG for 150000 cents)
+R1_HIGH_AMOUNT v1 FLAG :: amount 150000 cents >= threshold 100000 cents
+== 2 R3 repeat amount (expect an R3 FLAG on the second 7777)
+R3_REPEAT_AMOUNT v1 FLAG :: 2 payment(s) of 7777 cents from this merchant within 600s up to this event (threshold 2)
+== 3 R2 burst (expect an R2 FLAG; order-dependent across partitions)
+R2_MERCHANT_BURST v1 FLAG :: 3 payment(s) from this merchant within 60s up to this event (threshold 3)
+== 4 independence: risk consumer stopped, payment-state consumer keeps working
+projected while risk is down (expect 1): 1
+risk evaluations while risk is down (expect 0): 0
+risk evaluations after it catches up (expect 3): 3
+payment/read-model state unchanged by risk processing: YES
+== 5 replay risk group from the start (expect evaluation count unchanged)
+1
+all-rows|current|flags before: 83|81|7  after: 83|81|7
+duplicate-skipped log lines in last 40s: 28
+== 6 consumer group lag (expect LAG 0)
+GROUP           TOPIC           PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID                                  HOST            CLIENT-ID
+risk-processor  payment-events  2          11              11              0               rdkafka-c12ef534-c270-420d-8051-777fadaf0b02 /172.18.0.8     rdkafka
+risk-processor  payment-events  1          14              14              0               rdkafka-c12ef534-c270-420d-8051-777fadaf0b02 /172.18.0.8     rdkafka
+risk-processor  payment-events  0          4               4               0               rdkafka-c12ef534-c270-420d-8051-777fadaf0b02 /172.18.0.8     rdkafka
+GROUP                   TOPIC           PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID                                                  HOST            CLIENT-ID
+payment-state-processor payment-events  2          11              11              0               payment-state-processor-84bb7d23-d7b1-423b-9bdc-7aca440375ca /172.18.0.6     payment-state-processor
+payment-state-processor payment-events  1          14              14              0               payment-state-processor-84bb7d23-d7b1-423b-9bdc-7aca440375ca /172.18.0.6     payment-state-processor
+payment-state-processor payment-events  0          4               4               0               payment-state-processor-84bb7d23-d7b1-423b-9bdc-7aca440375ca /172.18.0.6     payment-state-processor

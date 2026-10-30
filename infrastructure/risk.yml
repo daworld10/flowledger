@@ -1,0 +1,15 @@
+services:
+  risk-consumer:
+    build: ../workers/risk_consumer
+    init: true
+    restart: "on-failure:5"
+    environment:
+      DATABASE_URL: postgresql://flowledger:${POSTGRES_PASSWORD}@postgres:5432/flowledger
+      KAFKA_BOOTSTRAP: kafka:9092
+      TOPIC: payment-events
+    depends_on:
+      postgres:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+    mem_limit: 256m

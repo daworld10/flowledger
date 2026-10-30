@@ -15,3 +15,8 @@
 - Malformed messages are stored in projection.dead_letters with raw value and error, not dropped.
 - event_history is append-only (trigger); the read model is rebuildable from it.
 - Worker services live in infrastructure/workers.yml, enabled through COMPOSE_FILE in the uncommitted infrastructure/.env.
+
+## Phase 5a decisions (risk rules)
+- Rules use event time, thresholds are fixed constants with explicit versions: R1 amount >= $1,000.00; R2 3+ payments from one merchant within 60s; R3 same merchant and amount 2+ within 10 minutes. They are advisory flags only.
+- The risk consumer keeps its own facts table (risk.payment_facts), so it does not depend on another consumer's tables.
+- Found by testing: payments are keyed by payment ID, so one merchant's events spread over partitions and arrive in any order. Evaluating each event once on arrival missed flags (run 1). Fix: on each arrival, re-evaluate that merchant's events within +/-10 minutes; a changed outcome is appended as a new revision (risk.evaluations is append-only by convention, risk.current_evaluations shows the latest). Results are order-independent once the events have been processed; a flag can appear later than the event itself.
