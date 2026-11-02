@@ -91,3 +91,11 @@ Not verified / not done:
 - React #reports page (frontend/src/Reports.tsx) reads /reports/* through FastAPI: payment volume, attempt success rate, advisory risk flags, reconciliation match rate and settlement delay, exception snapshot. Shows when dbt last built the tables and labels amounts as payment volume (not revenue) and flags as advisory.
 - Verified: page values match the dbt fixture totals (tests/phase7_reports_page_manual_checks.txt). Server restarted after a pause: data intact, consumer lag 0.
 - Not verified: 503 banner path, multi-day charts, automated frontend tests. Reporting tables are refreshed only by running dbt; the page does not trigger a rebuild.
+
+## Phase 8 (in progress) — 2026-11-02
+Verified with recorded results:
+- Unit tests (pytest, container python:3.12-slim): 18 passed, settlement file parser (tests/results/phase8_unit_tests.txt).
+- Integration/smoke tests against the live stack: 10 passed, including a create -> capture -> Kafka -> consumer -> API end-to-end check (tests/results/phase8_integration_tests.txt).
+- Bounded GitHub Actions workflow added (.github/workflows/ci.yml: unit tests, Python syntax check, frontend build; 10-minute timeouts, cancels superseded runs, no schedule). Its first run result is recorded below once seen.
+Not yet done in Phase 8: structured logs and basic metrics, restart/replay/backup-restore verification, bounded workload measurement, README/diagram/screenshots/demo video, secrets review, evidence export and cloud cleanup.
+Known gaps: no automated tests for the consumers, risk rules or React components (covered by earlier shell/manual checks); frontend has no lockfile.

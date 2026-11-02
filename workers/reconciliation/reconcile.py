@@ -5,9 +5,9 @@ import csv, datetime as dt, hashlib, os, re, sys, uuid
 import boto3, psycopg
 from psycopg.rows import dict_row
 
-BUCKET = os.environ["ARCHIVE_BUCKET"]
+BUCKET = os.environ.get("ARCHIVE_BUCKET", "")
 PREFIX = "settlement/"
-DB = os.environ["DATABASE_URL"]
+DB = os.environ.get("DATABASE_URL", "")
 HEADER = "line_id,settlement_date,merchant_id,payment_id,refund_id,line_type,amount_cents,currency"
 FNAME = re.compile(r"^settlement_([0-9a-f-]{36})_(\d{4}-\d{2}-\d{2})\.csv$")
 s3 = boto3.client("s3", region_name=os.environ.get("AWS_REGION", "us-east-2"))
@@ -158,4 +158,5 @@ def main():
             process(conn, k)
 
 
-main()
+if __name__ == "__main__":
+    main()
