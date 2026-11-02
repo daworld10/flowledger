@@ -99,3 +99,7 @@ Verified with recorded results:
 - Bounded GitHub Actions workflow added (.github/workflows/ci.yml: unit tests, Python syntax check, frontend build; 10-minute timeouts, cancels superseded runs, no schedule). Its first run result is recorded below once seen.
 Not yet done in Phase 8: structured logs and basic metrics, restart/replay/backup-restore verification, bounded workload measurement, README/diagram/screenshots/demo video, secrets review, evidence export and cloud cleanup.
 Known gaps: no automated tests for the consumers, risk rules or React components (covered by earlier shell/manual checks); frontend has no lockfile.
+- GitHub Actions run #1 on commit 8e355bc completed successfully in 33 s (python unit tests + syntax check, frontend build), seen on the repository's Actions page 2026-11-02.
+
+### Resume point (2026-11-02)
+Paused after Phase 8 tests + CI. Next: structured logs and basic health/lag/error metrics (first read what services log now and the outbox/dead-letter/processed-events columns), then restart/replay/backup-restore verification, bounded workload measurement, secrets review (move dev DB password out of committed compose files), README/architecture diagram/screenshots/demo video, evidence export, and stopping/removing cloud resources.
