@@ -1,0 +1,5 @@
+Phase 7 reports page manual checks - 2026-11-02 (synthetic data)
+1. Frontend rebuilt (TypeScript compiled in Docker build) with Reports.tsx; #reports route and nav link added.
+2. Page (built-in browser pane via port forward) showed: built-at timestamp from /reports/meta (2026-10-30 19:51:46 UTC), payment volume per merchant-day (BAD $265.00/$10.00/$255.00; OK $390.00/$25.00/$365.00), attempt success rates (100%, 100%, 50%), risk flags by rule (R1 3, R2 8, R3 2), reconciliation (BAD 4/6 = 66.7%, OK 4/4 = 100.0%), exceptions snapshot. Values match the dbt fixture checks.
+3. Layout bug found and fixed: bar column collapsed to zero width in a narrow pane; minWidth added; bars then rendered.
+Not checked: behaviour when reporting tables are missing (HTTP 503 banner), wide-screen layout, charts with many days of data (only one day of fixture data exists).

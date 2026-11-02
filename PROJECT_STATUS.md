@@ -86,3 +86,8 @@ Not verified / not done:
 - Duplicate-event inflation was not tested by injecting a duplicate: event_history has a primary key on event_id so one cannot be stored; staging also de-duplicates and a test flags source duplicates.
 - Reporting tables are rebuilt manually with dbt and can lag live data; the git warning in `dbt debug` is harmless (no packages used).
 - Known item for the Phase 8 secrets review: some committed compose files contain the local development database password; move to .env before release.
+
+## Phase 7 complete — 2026-11-02
+- React #reports page (frontend/src/Reports.tsx) reads /reports/* through FastAPI: payment volume, attempt success rate, advisory risk flags, reconciliation match rate and settlement delay, exception snapshot. Shows when dbt last built the tables and labels amounts as payment volume (not revenue) and flags as advisory.
+- Verified: page values match the dbt fixture totals (tests/phase7_reports_page_manual_checks.txt). Server restarted after a pause: data intact, consumer lag 0.
+- Not verified: 503 banner path, multi-day charts, automated frontend tests. Reporting tables are refreshed only by running dbt; the page does not trigger a rebuild.

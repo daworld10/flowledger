@@ -40,3 +40,10 @@
 - Exceptions, lines, matches and audit events are append-only (triggers); status is derived from the latest audit event.
 - A movement can be matched once (matches.movement_id is the primary key).
 - Limitation: reconciliation is an on-demand one-shot container, not a scheduler.
+
+## Phase 7 analytics decisions — 2026-11-02
+- Attempt success rate reads app.payment_attempts (authoritative) and is cross-checked against de-duplicated outcome events; unfinished attempts are excluded.
+- Money metrics read the movements ledger (movement_id is its primary key); event history is de-duplicated by event_id in staging as a second guard.
+- Reconciliation match rate only counts merchant-days that have an ingested settlement file; settlement delay is the synthetic file-ingestion delay, not a bank delay.
+- Open exceptions is a snapshot at dbt run time. dbt runs on demand in a one-shot container; there is no scheduler.
+- Limitation: fixture data covers one day, so trend charts are thin.
