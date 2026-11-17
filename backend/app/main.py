@@ -389,3 +389,7 @@ app.include_router(recon_router)
 
 from app.reports_api import router as reports_router  # noqa: E402
 app.include_router(reports_router)
+
+from app.ops_api import router as ops_router, ops_middleware  # noqa: E402
+app.middleware("http")(ops_middleware)
+app.include_router(ops_router)

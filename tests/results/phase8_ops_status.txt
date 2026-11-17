@@ -1,0 +1,49 @@
+{
+    "synthetic": true,
+    "generated_at": "2026-11-17T21:20:39.828946+00:00",
+    "status": "attention",
+    "attention": [
+        "1 dead-lettered (malformed) record(s) preserved for inspection"
+    ],
+    "api": {
+        "uptime_seconds": 5,
+        "requests": {
+            "total": 2,
+            "4xx": 2
+        },
+        "note": "counters reset when the API restarts"
+    },
+    "outbox": {
+        "unpublished": 0,
+        "published": 62,
+        "oldest_unpublished_seconds": 0
+    },
+    "consumers": [
+        {
+            "consumer": "payment-state-processor",
+            "processed": 62,
+            "lag_events": 0,
+            "last_processed_at": "2026-11-02T17:26:48.503720+00:00"
+        },
+        {
+            "consumer": "risk-processor",
+            "processed": 62,
+            "lag_events": 0,
+            "last_processed_at": "2026-11-02T17:26:48.517803+00:00"
+        }
+    ],
+    "archive_consumer": "lag is not stored in the database; check the Kafka consumer group (kafka-consumer-groups.sh)",
+    "dead_letters": {
+        "total": 1,
+        "by_consumer": [
+            {
+                "consumer_name": "payment-state-processor",
+                "n": 1,
+                "last_at": "2026-10-29T20:13:38.685856+00:00"
+            }
+        ]
+    },
+    "reconciliation": {
+        "open_exceptions": 3
+    }
+}

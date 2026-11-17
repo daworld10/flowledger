@@ -47,3 +47,8 @@
 - Reconciliation match rate only counts merchant-days that have an ingested settlement file; settlement delay is the synthetic file-ingestion delay, not a bank delay.
 - Open exceptions is a snapshot at dbt run time. dbt runs on demand in a one-shot container; there is no scheduler.
 - Limitation: fixture data covers one day, so trend charts are thin.
+
+## Phase 8 observability decisions — 2026-11-17
+- Metrics are a JSON snapshot endpoint backed by SQL, not a metrics server; consumer lag is computed exactly from the outbox and processed-event tables (outbox id equals event id), which also makes it testable without Kafka client libraries in the API.
+- Logs stay small on purpose: successful fast requests are counted, not logged.
+- Limitation: single-broker, single-instance demonstration; no high availability and no alert delivery.

@@ -1,0 +1,8 @@
+== 1. baseline (expect all lag 0)
+{'payment-state-processor': 0, 'risk-processor': 0} | outbox unpublished 0
+-- risk-consumer stopped
+== 2. one payment created while risk-consumer is down (expect risk-processor lag 1, payment-state-processor lag 0)
+{'payment-state-processor': 0, 'risk-processor': 1} | outbox unpublished 0
+-- risk-consumer started
+== 3. after restart (expect all lag 0 within 40 s)
+{'payment-state-processor': 0, 'risk-processor': 0} | outbox unpublished 0

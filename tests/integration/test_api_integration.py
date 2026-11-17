@@ -117,3 +117,12 @@ def test_payment_flows_through_the_pipeline():
             return
         time.sleep(2)
     pytest.fail(f"payment not projected as CAPTURED within 40 s, last seen: {last}")
+
+
+def test_ops_status_shape():
+    status, body = call("GET", "/ops/status")
+    assert status == 200 and body["synthetic"] is True
+    assert body["status"] in ("ok", "attention")
+    assert body["outbox"]["unpublished"] >= 0
+    assert {"payment-state-processor", "risk-processor"} <= {c["consumer"] for c in body["consumers"]}
+    assert all(c["lag_events"] >= 0 for c in body["consumers"])

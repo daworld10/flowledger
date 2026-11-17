@@ -103,3 +103,14 @@ Known gaps: no automated tests for the consumers, risk rules or React components
 
 ### Resume point (2026-11-02)
 Paused after Phase 8 tests + CI. Next: structured logs and basic health/lag/error metrics (first read what services log now and the outbox/dead-letter/processed-events columns), then restart/replay/backup-restore verification, bounded workload measurement, secrets review (move dev DB password out of committed compose files), README/architecture diagram/screenshots/demo video, evidence export, and stopping/removing cloud resources.
+
+## Phase 8 observability — 2026-11-17
+Implemented and verified (tests/results/phase8_ops_status.txt, phase8_lag_check.txt, phase8_integration_tests_run2.txt):
+- GET /ops/status: outbox backlog and oldest unpublished age, exact per-consumer lag for payment-state and risk consumers (published events not yet recorded as processed), dead-letter counts, open exceptions, in-process API request counts, overall ok/attention flag with reasons.
+- Lag metric proven to move: with only the risk consumer stopped, one new payment gave risk-processor lag 1 and payment-state-processor lag 0; after restart lag returned to 0.
+- Structured JSON API logs (same shape as the consumers: ts, level, svc, msg). Bounded: only 4xx/5xx and requests slower than 500 ms; route templates only, no ids, bodies or idempotency keys.
+- Integration suite re-run with the new endpoint test (result in phase8_integration_tests_run2.txt).
+Not verified / known gaps:
+- Archive consumer lag is not exposed by the API (no database record); it is visible only through the Kafka consumer-group tool.
+- The outbox publisher still logs plain text from the Kafka client library; right after a server boot it logged a one-off database name-resolution error (Docker network not ready yet) and recovered by itself. Its startup retry behaviour was not separately tested.
+- API request counters reset when the API restarts; there is no metrics server or alerting (by design: no paid monitoring).
