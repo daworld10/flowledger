@@ -153,3 +153,13 @@ Not covered / still open:
 ## Phase 8 screenshots — 2026-11-17
 Five full-page screenshots of the React UI (payments, risk, reconciliation, exceptions, reports) are in docs/screenshots/, captured with a headless Chromium (Playwright 1.49.0, temporary container, image removed afterwards) against the running stack through localhost:8080. Page text of the reconciliation, exceptions and risk pages was reviewed beforehand for non-synthetic content (none: synthetic banner, truncated merchant ids, payment ids, amounts; no bucket names, IPs or account ids).
 Not done: the owner has not yet visually reviewed each PNG; the demo video is not recorded yet.
+
+## Resume point — 2026-11-17 (paused)
+Phase 8 done: tests + CI, ops status, lag check, backup/restore, restart persistence, bounded workload, dbt rebuild (43/43), secrets review, final README + diagram, screenshots.
+Phase 8 remaining:
+- Owner visually reviews docs/screenshots/*.png on GitHub (not yet done).
+- Demo video (choice pending: live screen recording of the UI while payments are created, or captioned slideshow from the screenshots).
+- Final claims check of README/PROJECT_STATUS against tests/results.
+- Export evidence (repo is on GitHub; keep screenshots, results and video), then stop or remove cloud resources (EC2, EBS, S3 bucket, instance role) and check remaining credits/consumption.
+- Housekeeping: delete the EC2 .pem from the laptop after teardown; confirm the AWS Budgets alert email.
+Practical notes: web UI is published on the server at 127.0.0.1:8080 (forward port 8080 in VS Code Ports; API on 8000); run dbt with `docker compose run --rm dbt build` from infrastructure/; the EC2 public IP changes on every start (update the SSH config HostName).
