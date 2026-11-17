@@ -52,3 +52,8 @@
 - Metrics are a JSON snapshot endpoint backed by SQL, not a metrics server; consumer lag is computed exactly from the outbox and processed-event tables (outbox id equals event id), which also makes it testable without Kafka client libraries in the API.
 - Logs stay small on purpose: successful fast requests are counted, not logged.
 - Limitation: single-broker, single-instance demonstration; no high availability and no alert delivery.
+
+## Phase 8 observability decisions — 2026-11-17
+- Metrics are a JSON snapshot endpoint backed by SQL, not a metrics server; consumer lag is computed exactly from the outbox and processed-event tables (outbox id equals event id), which also makes it testable without Kafka client libraries in the API.
+- Logs stay small on purpose: successful fast requests are counted, not logged.
+- Limitation: single-broker, single-instance demonstration; no high availability and no alert delivery.
