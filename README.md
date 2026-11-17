@@ -87,3 +87,18 @@ Built to a strict $0 out-of-pocket budget on the AWS Free plan: the server runs 
 ## S3 setup (archive and settlement files)
 
 The raw-event archive and settlement files use one **private** S3 bucket (no public access). Set your own bucket name as `ARCHIVE_BUCKET` in `infrastructure/archive.yml` and `infrastructure/recon.yml` (region `us-east-2` in this project). The EC2 instance uses an IAM instance role limited to the `archive/` and `settlement/` prefixes of that bucket, so **no AWS access keys appear in any file**. Raw events go under `archive/`; synthetic settlement files go under `settlement/`.
+
+## Screenshots
+
+Captured from the running application with synthetic data only (headless browser against the deployed stack; the 238 PENDING payments come mostly from the bounded 200-payment workload, which was not given simulated outcomes).
+
+| Page | Image |
+|---|---|
+| Payments and operational totals | `docs/screenshots/01-payments.png` |
+| Advisory risk flags | `docs/screenshots/02-risk-flags.png` |
+| Settlement reconciliation runs | `docs/screenshots/03-reconciliation.png` |
+| Reconciliation exceptions | `docs/screenshots/04-exceptions.png` |
+| Historical reports (dbt-backed) | `docs/screenshots/05-reports.png` |
+
+![Payments](docs/screenshots/01-payments.png)
+![Reconciliation](docs/screenshots/03-reconciliation.png)

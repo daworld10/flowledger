@@ -149,3 +149,7 @@ Not covered / still open:
 - Screenshots and the demo video have not been made yet and still need a secrets check (account ids, instance ids, IPs, console banners).
 - The EC2 SSH key (.pem) lives on the owner's laptop outside the repo; it should be deleted or moved after the cloud resources are removed.
 - The database password is a development value used only on a short-lived demo server with ports not published to the internet; it is not a production-grade secret-management setup (no secrets manager).
+
+## Phase 8 screenshots — 2026-11-17
+Five full-page screenshots of the React UI (payments, risk, reconciliation, exceptions, reports) are in docs/screenshots/, captured with a headless Chromium (Playwright 1.49.0, temporary container, image removed afterwards) against the running stack through localhost:8080. Page text of the reconciliation, exceptions and risk pages was reviewed beforehand for non-synthetic content (none: synthetic banner, truncated merchant ids, payment ids, amounts; no bucket names, IPs or account ids).
+Not done: the owner has not yet visually reviewed each PNG; the demo video is not recorded yet.
