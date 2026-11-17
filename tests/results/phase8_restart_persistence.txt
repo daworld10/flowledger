@@ -1,0 +1,15 @@
+Restart persistence check 2026-11-17T21:36:55Z
+before:
+app.outbox_events 77
+app.payments 54
+projection.processed_events 77
+risk.processed_events 77
+archive-consumer Up 45 seconds
+backend Up 52 seconds
+frontend Up 52 seconds
+kafka Up About a minute (healthy)
+outbox-publisher Up 45 seconds
+payment-state-consumer Up 45 seconds
+postgres Up About a minute (healthy)
+risk-consumer Up 45 seconds
+{"synthetic":true,"generated_at":"2026-11-17T21:36:55.316112+00:00","status":"attention","attention":["1 dead-lettered (malformed) record(s) preserved for inspection"],"api":{"uptime_seconds":52,"requests":{"total":1,"2xx":1},"note":"counters reset when the API restarts"},"outbox":{"unpublished":0,"published":77,"oldest_unpublished_seconds":0},"consumers":[{"consumer":"payment-state-processor","processed":77,"lag_events":0,"last_processed_at":"2026-11-17T21:28:06.817280+00:00"},{"consumer":"risk-processor","processed":77,"lag_events":0,"last_processed_at":"2026-11-17T21:28:06.822899+00:00"}],"archive_consumer":"lag is not stored in the database; check the Kafka consumer group (kafka-consumer-groups.sh)","dead_letters":{"total":1,"by_consumer":[{"consumer_name":"payment-state-processor","n":1,"last_at":"2026-10-29T20:13:38.685856+00:00"}]},"reconciliation":{"open_exceptions":3}}

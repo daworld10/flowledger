@@ -125,3 +125,11 @@ Not verified / known gaps:
 - Archive consumer lag is not exposed by the API (no database record); it is visible only through the Kafka consumer-group tool.
 - The outbox publisher still logs plain text from the Kafka client library; right after a server boot it logged a one-off database name-resolution error (Docker network not ready yet) and recovered by itself. Its startup retry behaviour was not separately tested.
 - API request counters reset when the API restarts; there is no metrics server or alerting (by design: no paid monitoring).
+
+## Phase 8 backup/restore and restart — 2026-11-17
+Verified (tests/results/phase8_restore_row_counts.txt, phase8_restart_persistence.txt):
+- pg_dump (custom format) of the flowledger database restored with exit 0 into a scratch database; all 28 tables had identical row counts to the live database; scratch database dropped.
+- Full Docker stack stop/start (same volumes): all services came back, both DB-tracked consumers at lag 0, outbox unpublished 0, payments table intact. The one preserved dead-letter record survived and correctly keeps /ops/status at "attention".
+Not verified / limits:
+- Backups are manual and stored on the same server's disk (~/backups, not in git); there is no off-server copy or scheduled backup. The long-lived copy of events is the S3 archive; Kafka retention is not relied on.
+- Restore was tested into the same Postgres instance, not onto a fresh server. Server reboot (not just stack restart) was exercised earlier by the stop/start cycles between sessions.
