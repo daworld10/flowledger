@@ -1,0 +1,21 @@
+[notice] To update, run: pip install --upgrade pip
+{
+  "payments_sent": 200,
+  "distinct_ids": 200,
+  "send_seconds": 3.77,
+  "payments_per_second": 53.0,
+  "api_latency_ms": {
+    "p50": 18.7,
+    "p95": 31.5,
+    "max": 40.3,
+    "mean": 18.9
+  },
+  "drained_within_timeout": true,
+  "seconds_to_drain_after_last_request": 7.9,
+  "final_lag": {
+    "payment-state-processor": 0,
+    "risk-processor": 0
+  },
+  "final_unpublished": 0
+}
+counts before: 54|77|77|77  after: 254|277|277|277  (payments|outbox|state-processed|risk-processed)

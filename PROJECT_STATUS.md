@@ -133,3 +133,10 @@ Verified (tests/results/phase8_restore_row_counts.txt, phase8_restart_persistenc
 Not verified / limits:
 - Backups are manual and stored on the same server's disk (~/backups, not in git); there is no off-server copy or scheduled backup. The long-lived copy of events is the S3 archive; Kafka retention is not relied on.
 - Restore was tested into the same Postgres instance, not onto a fresh server. Server reboot (not just stack restart) was exercised earlier by the stop/start cycles between sessions.
+
+## Phase 8 bounded workload — 2026-11-17
+Measured once (tests/load/bounded_workload.py; output in tests/results/phase8_bounded_workload.txt): 200 synthetic payments, one sequential client running on the same EC2 server, single broker.
+- Send phase 3.77 s (~53 payments/s). API latency p50 18.7 ms, p95 31.5 ms, max 40.3 ms.
+- All 200 reached both consumers' projections: outbox empty and lag 0 for both consumers 7.9 s after the last request (includes the publisher polling interval).
+- Row counts grew by exactly 200 in payments, outbox events, state-processed events and risk-processed events (54|77|77|77 -> 254|277|277|277): one event per payment, no loss or duplication observed.
+Limits: one run, no repeats or confidence intervals; client on the same machine (no network latency); not a capacity or throughput claim; the 200 extra synthetic payments remain in the demo database; dbt reporting tables were not rebuilt after this run.
