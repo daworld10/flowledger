@@ -140,3 +140,12 @@ Measured once (tests/load/bounded_workload.py; output in tests/results/phase8_bo
 - All 200 reached both consumers' projections: outbox empty and lag 0 for both consumers 7.9 s after the last request (includes the publisher polling interval).
 - Row counts grew by exactly 200 in payments, outbox events, state-processed events and risk-processed events (54|77|77|77 -> 254|277|277|277): one event per payment, no loss or duplication observed.
 Limits: one run, no repeats or confidence intervals; client on the same machine (no network latency); not a capacity or throughput claim; the 200 extra synthetic payments remain in the demo database; dbt reporting tables were not rebuilt after this run.
+
+## Phase 8 secrets review — 2026-11-17
+Checked (read-only searches of tracked files and all git history, values never printed):
+- Compose files take database passwords from ${POSTGRES_PASSWORD} / ${DBT_PASSWORD}, filled from the uncommitted infrastructure/.env. The earlier note in this file saying compose files contain the development password is superseded: current files contain only placeholders.
+- The real Postgres password appears in 0 tracked files and 0 commits across all branches (no tags). No AWS access key ids or private-key blocks appear anywhere in history. No .env, .pem, .key or .dump file is tracked; .gitignore excludes them.
+Not covered / still open:
+- Screenshots and the demo video have not been made yet and still need a secrets check (account ids, instance ids, IPs, console banners).
+- The EC2 SSH key (.pem) lives on the owner's laptop outside the repo; it should be deleted or moved after the cloud resources are removed.
+- The database password is a development value used only on a short-lived demo server with ports not published to the internet; it is not a production-grade secret-management setup (no secrets manager).

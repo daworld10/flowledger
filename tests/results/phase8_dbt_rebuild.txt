@@ -1,0 +1,25 @@
+[0m21:42:48  35 of 43 START test assert_money_matches_ledger ................................ [RUN]
+[0m21:42:48  34 of 43 PASS unique_stg_risk_evaluations_evaluation_id ........................ [[32mPASS[0m in 0.03s]
+[0m21:42:48  36 of 43 START test not_null_fct_money_daily_merchant_id ....................... [RUN]
+[0m21:42:48  35 of 43 PASS assert_money_matches_ledger ...................................... [[32mPASS[0m in 0.03s]
+[0m21:42:48  37 of 43 START test relationships_fct_money_daily_merchant_id__merchant_id__ref_dim_merchant_  [RUN]
+[0m21:42:48  36 of 43 PASS not_null_fct_money_daily_merchant_id ............................. [[32mPASS[0m in 0.03s]
+[0m21:42:48  38 of 43 START test not_null_fct_open_exceptions_exception_type ................ [RUN]
+[0m21:42:48  37 of 43 PASS relationships_fct_money_daily_merchant_id__merchant_id__ref_dim_merchant_  [[32mPASS[0m in 0.03s]
+[0m21:42:48  39 of 43 START test unique_fct_open_exceptions_exception_type .................. [RUN]
+[0m21:42:48  38 of 43 PASS not_null_fct_open_exceptions_exception_type ...................... [[32mPASS[0m in 0.03s]
+[0m21:42:48  40 of 43 START test assert_fixture_totals ...................................... [RUN]
+[0m21:42:48  39 of 43 PASS unique_fct_open_exceptions_exception_type ........................ [[32mPASS[0m in 0.03s]
+[0m21:42:48  41 of 43 START test assert_attempts_match_events ............................... [RUN]
+[0m21:42:48  40 of 43 PASS assert_fixture_totals ............................................ [[32mPASS[0m in 0.03s]
+[0m21:42:48  42 of 43 START test assert_rates_in_range ...................................... [RUN]
+[0m21:42:48  41 of 43 PASS assert_attempts_match_events ..................................... [[32mPASS[0m in 0.03s]
+[0m21:42:48  43 of 43 START sql table model reporting.fct_risk_flags_daily .................. [RUN]
+[0m21:42:48  42 of 43 PASS assert_rates_in_range ............................................ [[32mPASS[0m in 0.03s]
+[0m21:42:48  43 of 43 OK created sql table model reporting.fct_risk_flags_daily ............. [[32mSELECT 12[0m in 0.04s]
+[0m21:42:48  
+[0m21:42:48  Finished running 6 table models, 8 view models, 29 data tests in 0 hours 0 minutes and 1.22 seconds (1.22s).
+[0m21:42:48  
+[0m21:42:48  [32mCompleted successfully[0m
+[0m21:42:48  
+[0m21:42:48  Done. PASS=43 WARN=0 ERROR=0 SKIP=0 TOTAL=43
