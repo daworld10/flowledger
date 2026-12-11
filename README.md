@@ -43,10 +43,10 @@ Evidence files are in `tests/results/`; `PROJECT_STATUS.md` records what is veri
 | Unit tests | 18 passed |
 | Integration tests (against the running stack) | 11 passed |
 | dbt build | 43 of 43 passed (6 table models, 8 views, 29 tests) |
-| CI (GitHub Actions: Python tests, frontend build) | green on its first run |
+| CI (GitHub Actions: Python tests, frontend build) | green on the five most recent runs (checked 2026-12-11; `tests/results/phase8_ci_runs.txt`) |
 | Backup/restore | pg_dump restored to a scratch DB; all 28 tables had identical row counts |
-| Stack restart | all services recovered; data and consumer lag intact |
-| Bounded workload (200 payments, one client on the same server) | ~53 payments/s send rate; API latency p50 18.7 ms, p95 31.5 ms, max 40.3 ms; fully processed 7.9 s after the last request; row counts grew by exactly 200 in every table |
+| Stack restart | all services recovered; outbox and processed-event counts matched the pre-restart values and consumer lag was 0 |
+| Bounded workload (200 payments, one client on the same server) | ~53 payments/s send rate; API latency p50 18.7 ms, p95 31.5 ms, max 40.3 ms; fully processed 7.9 s after the last request; payments, outbox, and both consumers' processed-event tables each grew by exactly 200 |
 
 ## Limitations (see `DECISIONS.md`)
 
@@ -55,7 +55,7 @@ Evidence files are in `tests/results/`; `PROJECT_STATUS.md` records what is veri
 - Backups are manual and stored on the same server; the S3 archive is the long-lived event copy.
 - No automated tests for the consumers' internals, risk rules or React components yet; the archive consumer's lag is visible only through Kafka tooling.
 - No alert delivery or metrics server; API request counters reset on restart.
-- Fixture data covers a single settlement day.
+- Fixture settlement files cover only two synthetic days (2026-10-30 and 2026-12-11).
 
 ## Running it remotely
 

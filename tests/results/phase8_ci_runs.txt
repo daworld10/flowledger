@@ -1,0 +1,5 @@
+completed	success	Phase 8: add captioned demo video and README link	ci	main	push	48831918387	30s	2026-12-11T17:03:21Z
+completed	success	Phase 8: demo traffic script and demo video notes	ci	main	push	48829739333	32s	2026-12-11T16:51:44Z
+completed	success	Phase 8: resume point (paused)	ci	main	push	44192601496	27s	2026-11-17T22:42:10Z
+completed	success	Phase 8: UI screenshots and README screenshots section	ci	main	push	44192322844	32s	2026-11-17T22:40:25Z
+completed	success	Phase 8: final README with architecture diagram, .env.example	ci	main	push	44183945500	29s	2026-11-17T21:50:17Z

@@ -1,0 +1,4 @@
+Demo reconciliation run 2026-12-11 (transcribed by hand from the terminal screen; not captured by a script)
+Setup: tests/phase6_recon_setup.sh created two synthetic merchants; workers/reconciliation/make_settlement.py generated one clean and one faulty settlement file; both were uploaded to the private bucket under settlement/ and processed with the reconciler.
+DONE settlement/settlement_97b49596-bf81-475d-9544-7821d5687bff_2026-12-11.csv [new file] {'matched': 4, 'missing': 0, 'duplicates': 0, 'amount_mismatches': 0, 'unexpected': 0, 'invalid': 0} new_exceptions=0
+DONE settlement/settlement_fa05240c-c816-447a-b900-a5f52e9ee6bf_2026-12-11.csv [new file] {'matched': 4, 'missing': 1, 'duplicates': 1, 'amount_mismatches': 1, 'unexpected': 1, 'invalid': 1} new_exceptions=5

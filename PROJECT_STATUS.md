@@ -129,7 +129,7 @@ Not verified / known gaps:
 ## Phase 8 backup/restore and restart — 2026-11-17
 Verified (tests/results/phase8_restore_row_counts.txt, phase8_restart_persistence.txt):
 - pg_dump (custom format) of the flowledger database restored with exit 0 into a scratch database; all 28 tables had identical row counts to the live database; scratch database dropped.
-- Full Docker stack stop/start (same volumes): all services came back, both DB-tracked consumers at lag 0, outbox unpublished 0, payments table intact. The one preserved dead-letter record survived and correctly keeps /ops/status at "attention".
+- Full Docker stack stop/start (same volumes): all services came back, both DB-tracked consumers at lag 0, outbox unpublished 0, and outbox published/processed counts (77/77/77) matched the pre-restart values. The payments count after restart is not in the recorded file (before: 54), so "payments intact" rests on those matching counts, not a direct after-count. The one preserved dead-letter record survived and correctly keeps /ops/status at "attention".
 Not verified / limits:
 - Backups are manual and stored on the same server's disk (~/backups, not in git); there is no off-server copy or scheduled backup. The long-lived copy of events is the S3 archive; Kafka retention is not relied on.
 - Restore was tested into the same Postgres instance, not onto a fresh server. Server reboot (not just stack restart) was exercised earlier by the stop/start cycles between sessions.
@@ -146,7 +146,7 @@ Checked (read-only searches of tracked files and all git history, values never p
 - Compose files take database passwords from ${POSTGRES_PASSWORD} / ${DBT_PASSWORD}, filled from the uncommitted infrastructure/.env. The earlier note in this file saying compose files contain the development password is superseded: current files contain only placeholders.
 - The real Postgres password appears in 0 tracked files and 0 commits across all branches (no tags). No AWS access key ids or private-key blocks appear anywhere in history. No .env, .pem, .key or .dump file is tracked; .gitignore excludes them.
 Not covered / still open:
-- Screenshots and the demo video have not been made yet and still need a secrets check (account ids, instance ids, IPs, console banners).
+- Screenshots and demo video (2026-12-11 check): every sampled frame shows only localhost pages with synthetic data, no AWS console, account ids, instance ids, IPs or credentials. The video was checked from frames sampled every 10 s plus focused sections, not every frame. The owner's own visual review of the screenshots is still pending.
 - The EC2 SSH key (.pem) lives on the owner's laptop outside the repo; it should be deleted or moved after the cloud resources are removed.
 - The database password is a development value used only on a short-lived demo server with ports not published to the internet; it is not a production-grade secret-management setup (no secrets manager).
 
@@ -169,3 +169,11 @@ Practical notes: web UI is published on the server at 127.0.0.1:8080 (forward po
 - `tests/load/demo_traffic.py` creates 50 synthetic payments, one every 1.5 s, so the live totals visibly climb. It is a demo helper, not a performance test.
 - On camera: payments page updating, risk flags, reconciliation runs, exceptions list, two exceptions resolved with notes (audit history shows DETECTED then RESOLVED), then a dbt rebuild updating the Reports snapshot.
 - Limits: the demo payments stay PENDING (no outcomes simulated). The Reports exception table lags live data until dbt runs, by design. The recording was edited only to add captions and crop empty page space; no content was altered.
+
+## Final claims check — 2026-12-11
+Compared README and this file against tests/results and live checks:
+- Matches evidence: 18 unit tests, 11 integration tests, dbt 43/43 (6 tables, 8 views, 29 tests), 28-table restore counts, bounded-workload figures, screenshot showing 238 PENDING of 254 payments.
+- CI: the five most recent GitHub Actions runs succeeded (27-33 s), including the commits that added the demo script and video (tests/results/phase8_ci_runs.txt). This replaces the earlier "first run" wording.
+- Corrected wording: workload row counts (only four tables were counted, not "every table"); restart evidence (counts matched, no direct payments after-count); fixture settlement days (two, not one).
+- Demo reconciliation (2026-12-11, transcribed from the terminal, tests/results/phase8_demo_recon_run.txt): faulty file gave matched 4, missing 1, duplicates 1, amount mismatches 1, unexpected 1, invalid 1 (5 new exceptions); clean file matched 4 with 0 exceptions.
+- Still not covered by automated tests: consumer internals, risk rules, React components. The archive consumer's lag is visible only through Kafka tooling.
