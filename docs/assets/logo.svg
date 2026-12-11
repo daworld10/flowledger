@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="FlowLedger logo">
+  <rect width="256" height="256" rx="56" fill="#0F2A3D"/>
+  <rect x="50" y="82" width="104" height="18" rx="9" fill="#5EEAD4"/>
+  <rect x="50" y="119" width="78" height="18" rx="9" fill="#2DD4BF"/>
+  <rect x="50" y="156" width="52" height="18" rx="9" fill="#14B8A6"/>
+  <polyline points="178,92 218,128 178,164" fill="none" stroke="#F8FAFC" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

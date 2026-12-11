@@ -1,6 +1,26 @@
-# FlowLedger
+<p align="center">
+  <img src="docs/assets/logo.svg" width="110" alt="FlowLedger logo">
+</p>
 
-[![ci](https://github.com/daworld10/flowledger/actions/workflows/ci.yml/badge.svg)](https://github.com/daworld10/flowledger/actions/workflows/ci.yml)
+<h1 align="center">FlowLedger</h1>
+
+<p align="center">
+  <a href="https://github.com/daworld10/flowledger/actions/workflows/ci.yml"><img src="https://github.com/daworld10/flowledger/actions/workflows/ci.yml/badge.svg" alt="ci"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue?style=flat-square" alt="MIT license"></a>
+  <img src="https://img.shields.io/badge/data-synthetic%20only-orange?style=flat-square" alt="synthetic data only">
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white&style=flat-square" alt="Python">
+  <img src="https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white&style=flat-square" alt="FastAPI">
+  <img src="https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white&style=flat-square" alt="PostgreSQL">
+  <img src="https://img.shields.io/badge/Apache%20Kafka-231F20?logo=apachekafka&logoColor=white&style=flat-square" alt="Apache Kafka">
+  <img src="https://img.shields.io/badge/dbt-FF694B?logo=dbt&logoColor=white&style=flat-square" alt="dbt">
+  <img src="https://img.shields.io/badge/React-20232A?logo=react&logoColor=61DAFB&style=flat-square" alt="React">
+  <img src="https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white&style=flat-square" alt="TypeScript">
+  <img src="https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white&style=flat-square" alt="Docker">
+  <img src="https://img.shields.io/badge/AWS-232F3E?style=flat-square" alt="AWS">
+</p>
 
 **Quick links:** [Demo video](docs/demo/FlowLedger_demo_captioned.mp4) · [Screenshots](#screenshots) · [Project status and verified results](PROJECT_STATUS.md) · [Design decisions and limits](DECISIONS.md)
 
