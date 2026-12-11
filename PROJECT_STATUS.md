@@ -163,3 +163,9 @@ Phase 8 remaining:
 - Export evidence (repo is on GitHub; keep screenshots, results and video), then stop or remove cloud resources (EC2, EBS, S3 bucket, instance role) and check remaining credits/consumption.
 - Housekeeping: delete the EC2 .pem from the laptop after teardown; confirm the AWS Budgets alert email.
 Practical notes: web UI is published on the server at 127.0.0.1:8080 (forward port 8080 in VS Code Ports; API on 8000); run dbt with `docker compose run --rm dbt build` from infrastructure/; the EC2 public IP changes on every start (update the SSH config HostName).
+
+## Demo video (2026-12-11)
+- Screen recording of the UI, 4 min 35 s, with text captions. The video file is not stored in git (see README for where it lives).
+- `tests/load/demo_traffic.py` creates 50 synthetic payments, one every 1.5 s, so the live totals visibly climb. It is a demo helper, not a performance test.
+- On camera: payments page updating, risk flags, reconciliation runs, exceptions list, two exceptions resolved with notes (audit history shows DETECTED then RESOLVED), then a dbt rebuild updating the Reports snapshot.
+- Limits: the demo payments stay PENDING (no outcomes simulated). The Reports exception table lags live data until dbt runs, by design. The recording was edited only to add captions and crop empty page space; no content was altered.
