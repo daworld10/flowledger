@@ -150,7 +150,10 @@ Not covered / still open:
 - The EC2 SSH key (.pem) lives on the owner's laptop outside the repo; it should be deleted or moved after the cloud resources are removed.
 - The database password is a development value used only on a short-lived demo server with ports not published to the internet; it is not a production-grade secret-management setup (no secrets manager).
 
-## Phase 8 screenshots — 2026-11-17
+## Screenshots refreshed — 2026-12-11
+The five files in docs/screenshots/ were replaced with frames taken from the recorded demo (docs/demo/FlowLedger_demo_captioned.mp4), with the caption bar cropped off. They show the real UI through localhost:8080 with the Dec 11 data: 572 payments (548 PENDING, 23 captured, 1 failed), the Dec 11 reconciliation runs and exceptions (including a resolved AMOUNT_MISMATCH with its audit history), and the reports page after the dbt rebuild. Each was viewed after extraction: synthetic-data banner and localhost address only; no AWS console, IPs or credentials. The owner's own review is still pending. The section below describes the original 2026-11-17 set, which is superseded.
+
+## Phase 8 screenshots — 2026-11-17 (superseded)
 Five full-page screenshots of the React UI (payments, risk, reconciliation, exceptions, reports) are in docs/screenshots/, captured with a headless Chromium (Playwright 1.49.0, temporary container, image removed afterwards) against the running stack through localhost:8080. Page text of the reconciliation, exceptions and risk pages was reviewed beforehand for non-synthetic content (none: synthetic banner, truncated merchant ids, payment ids, amounts; no bucket names, IPs or account ids).
 Not done: the owner has not yet visually reviewed each PNG; the demo video is not recorded yet.
 
@@ -172,7 +175,7 @@ Practical notes: web UI is published on the server at 127.0.0.1:8080 (forward po
 
 ## Final claims check — 2026-12-11
 Compared README and this file against tests/results and live checks:
-- Matches evidence: 18 unit tests, 11 integration tests, dbt 43/43 (6 tables, 8 views, 29 tests), 28-table restore counts, bounded-workload figures, screenshot showing 238 PENDING of 254 payments.
+- Matches evidence: 18 unit tests, 11 integration tests, dbt 43/43 (6 tables, 8 views, 29 tests), 28-table restore counts, bounded-workload figures, earlier (2026-11-17) screenshot showing 238 PENDING of 254 payments (superseded by the 2026-12-11 screenshots, which show 548 PENDING of 572).
 - CI: the five most recent GitHub Actions runs succeeded (27-33 s), including the commits that added the demo script and video (tests/results/phase8_ci_runs.txt). This replaces the earlier "first run" wording.
 - Corrected wording: workload row counts (only four tables were counted, not "every table"); restart evidence (counts matched, no direct payments after-count); fixture settlement days (two, not one).
 - Demo reconciliation (2026-12-11, transcribed from the terminal, tests/results/phase8_demo_recon_run.txt): faulty file gave matched 4, missing 1, duplicates 1, amount mismatches 1, unexpected 1, invalid 1 (5 new exceptions); clean file matched 4 with 0 exceptions.
