@@ -110,3 +110,7 @@ Captured from the running application with synthetic data only (headless browser
 ## Demo video
 
 [`docs/demo/FlowLedger_demo_captioned.mp4`](docs/demo/FlowLedger_demo_captioned.mp4) — a 4 min 35 s screen recording of the running application (synthetic data only), with text captions and no audio. It shows live payment totals updating while 50 demo payments arrive, advisory risk flags, settlement reconciliation runs, exceptions, resolving two exceptions with audit history, and a dbt rebuild updating the Reports page. The recording was edited only to add captions and crop empty page space. It is a walkthrough, not a performance test.
+
+## License
+
+MIT. See [LICENSE](LICENSE). This is an independent portfolio project using synthetic data only.
