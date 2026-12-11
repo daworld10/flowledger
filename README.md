@@ -1,5 +1,9 @@
 # FlowLedger
 
+[![ci](https://github.com/daworld10/flowledger/actions/workflows/ci.yml/badge.svg)](https://github.com/daworld10/flowledger/actions/workflows/ci.yml)
+
+**Quick links:** [Demo video](docs/demo/FlowLedger_demo_captioned.mp4) · [Screenshots](#screenshots) · [Project status and verified results](PROJECT_STATUS.md) · [Design decisions and limits](DECISIONS.md)
+
 A **synthetic** payment-operations application built as an independent portfolio project. It shows how payment commands become reliable events, live operational views, advisory risk flags, an archive, settlement reconciliation with an audit trail, and historical reporting.
 
 **There is no real payment processing, banking connection, customer data or money movement. All data is synthetic.** Amounts are payment volume in USD cents, not revenue.
